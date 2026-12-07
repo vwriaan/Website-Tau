@@ -892,51 +892,62 @@ function contact() {
 	</style>
 				<script>
 (() => {
-  const SMOOTHNESS = 0.14; // Lower = smoother/floatier (0.08 - 0.25)
-  let deltaBuffer = 0;
+  const EASE = 0.12; // lower = floatier (0.08 - 0.25)
+  let targetY = window.scrollY;
+  let currentY = window.scrollY;
   let rafId = null;
 
   const tick = () => {
-    if (Math.abs(deltaBuffer) < 0.5) {
-      deltaBuffer = 0;
+    const diff = targetY - currentY;
+
+    if (Math.abs(diff) < 0.5) {
+      currentY = targetY;
+      window.scrollTo(0, Math.round(currentY));
       rafId = null;
       return;
     }
 
-    const step = deltaBuffer * SMOOTHNESS;
-    deltaBuffer -= step;
+    currentY += diff * EASE;
+    const y = Math.round(currentY);
+    window.scrollTo(0, y);
 
-    // Dispatch a synthetic wheel event marked as smooth so we don't re-intercept it
-    const smoothEvent = new WheelEvent('wheel', {
-      deltaY: step,
-      deltaMode: 0,
-      bubbles: true,
-      cancelable: true
-    });
-    smoothEvent._isSmooth = true;
-    window.dispatchEvent(smoothEvent);
+    // Hit the top/bottom of the page: stop and resync
+    if (Math.abs(window.scrollY - y) > 1) {
+      targetY = currentY = window.scrollY;
+      rafId = null;
+      return;
+    }
 
     rafId = requestAnimationFrame(tick);
   };
 
-  // Capture raw wheel events BEFORE the custom scrollbar script receives them
+  const addDelta = (delta) => {
+    if (!rafId) targetY = currentY = window.scrollY; // resync after drag/keyboard/etc.
+    targetY = Math.max(0, targetY + delta);
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  };
+
+  const normalize = (deltaY, deltaMode) => {
+    if (deltaMode === 1) return deltaY * 32;               // lines (Firefox)
+    if (deltaMode === 2) return deltaY * window.innerHeight; // pages
+    return deltaY;
+  };
+
+  // Wheel over the main page
   window.addEventListener('wheel', (e) => {
-    if (e._isSmooth) return; // Let our smoothed events pass straight through
-
+    if (e.ctrlKey) return;                                  // pinch-zoom
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;    // horizontal scroll
     e.preventDefault();
-    e.stopImmediatePropagation(); // Block the raw jumpy event from hitting the first script
+    addDelta(normalize(e.deltaY, e.deltaMode));
+  }, { passive: false });
 
-    // Normalize line/page wheel modes (e.g., Firefox) to pixels
-    let delta = e.deltaY;
-    if (e.deltaMode === 1) delta *= 32;
-    else if (e.deltaMode === 2) delta *= window.innerHeight;
-
-    deltaBuffer += delta;
-
-    if (!rafId) {
-      rafId = requestAnimationFrame(tick);
-    }
-  }, { passive: false, capture: true });
+  // Wheel forwarded from inside the iframe
+  window.addEventListener('message', (e) => {
+    const frame = document.getElementById('Iframe');
+    if (!frame || e.source !== frame.contentWindow) return;
+    if (e.data?.type !== 'iframeWheel') return;
+    addDelta(normalize(e.data.deltaY, e.data.deltaMode));
+  });
 })();
 </script>
 </html>
