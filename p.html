@@ -890,9 +890,19 @@ function contact() {
               
           }
 	</style>
-				<script>
+				
+</html>
+
+
+<script>
 (() => {
   const EASE = 0.12; // lower = floatier (0.08 - 0.25)
+
+  // Make wheel events over the iframe hit THIS page instead of the iframe
+  const style = document.createElement('style');
+  style.textContent = '#Iframe { pointer-events: none !important; }';
+  document.head.appendChild(style);
+
   let targetY = window.scrollY;
   let currentY = window.scrollY;
   let rafId = null;
@@ -911,7 +921,7 @@ function contact() {
     const y = Math.round(currentY);
     window.scrollTo(0, y);
 
-    // Hit the top/bottom of the page: stop and resync
+    // Browser clamped us (top/bottom of page): stop and resync
     if (Math.abs(window.scrollY - y) > 1) {
       targetY = currentY = window.scrollY;
       rafId = null;
@@ -921,33 +931,20 @@ function contact() {
     rafId = requestAnimationFrame(tick);
   };
 
-  const addDelta = (delta) => {
-    if (!rafId) targetY = currentY = window.scrollY; // resync after drag/keyboard/etc.
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey) return;                                // pinch-zoom
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;  // horizontal scroll
+    e.preventDefault();
+
+    let delta = e.deltaY;
+    if (e.deltaMode === 1) delta *= 32;                   // lines (Firefox)
+    else if (e.deltaMode === 2) delta *= window.innerHeight; // pages
+
+    // If not mid-animation, resync (covers scrollbar drag, keyboard, nav buttons)
+    if (!rafId) targetY = currentY = window.scrollY;
+
     targetY = Math.max(0, targetY + delta);
     if (!rafId) rafId = requestAnimationFrame(tick);
-  };
-
-  const normalize = (deltaY, deltaMode) => {
-    if (deltaMode === 1) return deltaY * 32;               // lines (Firefox)
-    if (deltaMode === 2) return deltaY * window.innerHeight; // pages
-    return deltaY;
-  };
-
-  // Wheel over the main page
-  window.addEventListener('wheel', (e) => {
-    if (e.ctrlKey) return;                                  // pinch-zoom
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;    // horizontal scroll
-    e.preventDefault();
-    addDelta(normalize(e.deltaY, e.deltaMode));
   }, { passive: false });
-
-  // Wheel forwarded from inside the iframe
-  window.addEventListener('message', (e) => {
-    const frame = document.getElementById('Iframe');
-    if (!frame || e.source !== frame.contentWindow) return;
-    if (e.data?.type !== 'iframeWheel') return;
-    addDelta(normalize(e.data.deltaY, e.data.deltaMode));
-  });
 })();
 </script>
-</html>
