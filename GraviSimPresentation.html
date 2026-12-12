@@ -1011,7 +1011,34 @@ Date: 2026/07/13<br></i>
     window.location.reload();
   });
 })();
-</script>        
+</script>  
+        
+        
+        <script>
+(() => {
+  const TARGET_TOP_PX = 70; // Adjust this number to set your exact preferred top gap
+
+  const lockTopPosition = () => {
+    const title = document.querySelector('.abcde');
+    const center = document.querySelector('center');
+    if (!title || !center) return;
+
+    // Reset offset first to measure natural position
+    center.style.marginTop = '0px';
+    const currentTop = title.getBoundingClientRect().top;
+    const diff = TARGET_TOP_PX - currentTop;
+
+    center.style.marginTop = `${diff}px`;
+  };
+
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      lockTopPosition();
+      window.addEventListener('resize', lockTopPosition);
+    }, 3000);
+  });
+})();
+</script>
         
         
         
