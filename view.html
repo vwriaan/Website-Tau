@@ -1229,9 +1229,9 @@ function contact() {
       return;
     }
 
-    const step = deltaBuffer * SMOOTHNESS / 3;
+    const step = deltaBuffer * SMOOTHNESS * 3;
     deltaBuffer -= step;
-    window.scrollBy(0, step);
+    window.scrollBy(0, step * 3);
 
     rafId = requestAnimationFrame(tick);
   };
