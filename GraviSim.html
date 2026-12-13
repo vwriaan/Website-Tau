@@ -2072,3 +2072,36 @@ document.getElementById("img-close-btn").addEventListener("click", () => {
     window.addEventListener('resize', stripWideInlineStyles);
   })();
 </script>
+
+											<script>
+  (function setupFullscreenWithParent() {
+    const fs = document.getElementById('img-fullscreen');
+    const fsImg = document.getElementById('img-fullscreen-img');
+    const closeBtn = document.getElementById('img-close-btn');
+
+    function openFullscreen(src) {
+      fsImg.src = src;
+      fs.style.display = 'flex';
+      // Tell parent to lock iframe to 100vh and save current scroll position
+      window.parent.postMessage({ type: 'iframeFullscreen', active: true }, '*');
+    }
+
+    function closeFullscreen() {
+      fs.style.display = 'none';
+      // Tell parent to restore full height and previous scroll position
+      window.parent.postMessage({ type: 'iframeFullscreen', active: false }, '*');
+    }
+
+    document.querySelectorAll('img').forEach((img) => {
+      if (img.id === 'img-fullscreen-img') return;
+      img.style.cursor = 'zoom-in';
+      img.addEventListener('click', () => openFullscreen(img.src));
+    });
+
+    fs.addEventListener('click', closeFullscreen);
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeFullscreen();
+    });
+  })();
+</script>
