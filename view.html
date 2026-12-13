@@ -61,6 +61,59 @@
       </style>
       
       <script>
+		  let savedScrollY = 0;
+let savedIframeHeight = '';
+let isImageFullscreen = false;
+
+window.addEventListener(
+  'message',
+  (event) => {
+    const frame = document.getElementById('Iframe');
+    if (!frame) return;
+
+    // Handle fullscreen toggle from child image click
+    if (event.data?.type === 'iframeFullscreen') {
+      event.stopImmediatePropagation();
+      if (event.data.active) {
+        isImageFullscreen = true;
+        savedScrollY = window.scrollY;
+        savedIframeHeight = frame.style.height;
+
+        frame.style.setProperty('position', 'fixed', 'important');
+        frame.style.setProperty('top', '0', 'important');
+        frame.style.setProperty('left', '0', 'important');
+        frame.style.setProperty('width', '100vw', 'important');
+        frame.style.setProperty('height', '100vh', 'important');
+        frame.style.setProperty('z-index', '99999', 'important');
+        frame.style.setProperty('border-radius', '0', 'important');
+        document.body.style.overflow = 'hidden';
+      } else {
+        isImageFullscreen = false;
+        frame.style.removeProperty('position');
+        frame.style.removeProperty('top');
+        frame.style.removeProperty('left');
+        frame.style.setProperty('width', '100%', 'important');
+        frame.style.setProperty('height', savedIframeHeight, 'important');
+        frame.style.removeProperty('z-index');
+        frame.style.setProperty('border-radius', '12px', 'important');
+        document.body.style.overflow = 'auto';
+
+        window.scrollTo(0, savedScrollY);
+      }
+      return;
+    }
+
+    // Ignore ResizeObserver height updates while fullscreen is open
+    if (event.data?.type === 'setIframeHeight' && typeof event.data.height === 'number') {
+      event.stopImmediatePropagation();
+      if (isImageFullscreen) return;
+      const trimmedHeight = Math.max(event.data.height - 260, 400);
+      frame.setAttribute('scrolling', 'no');
+      frame.style.setProperty('height', trimmedHeight + 'px', 'important');
+    }
+  },
+  true
+);
 		  window.addEventListener('message', (event) => {
     if (event.data?.type === 'setIframeHeight' && typeof event.data.height === 'number') {
         document.getElementById('Iframe').style.height = event.data.height - 190 + 'px';
