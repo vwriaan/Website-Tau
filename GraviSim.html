@@ -1767,3 +1767,74 @@ document.getElementById("img-close-btn").addEventListener("click", () => {
     window.addEventListener('load', applyFixes);
   })();
 </script>
+
+
+				<script>
+  (function forceCleanLayout() {
+    // 1. Delete the broken rules from existing <style> tags if accessible
+    for (const sheet of document.styleSheets) {
+      try {
+        const rules = sheet.cssRules || [];
+        for (let i = rules.length - 1; i >= 0; i--) {
+          const text = rules[i].cssText || '';
+          if (
+            text.includes('min-width: 3000px') ||
+            text.includes('calc(100vw - 40px)')
+          ) {
+            sheet.deleteRule(i);
+          }
+        }
+      } catch (e) {
+        // Cross-origin stylesheet; skip safely
+      }
+    }
+
+    // 2. Append a high-specificity override stylesheet at the end of <head>
+    const style = document.createElement('style');
+    style.id = 'iframe-layout-fix';
+    style.textContent = `
+      html, body {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow-x: hidden !important;
+      }
+
+      /* Undo the global div width lock from the earlier <style> tag */
+      html body div {
+        width: auto !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+      }
+
+      /* Hide Sakai/eFundi chrome cleanly without negative margins */
+      .Mrphs-topHeader,
+      .Mrphs-siteHierarchy,
+      .Mrphs-toolTitleNav,
+      #toolMenuWrap {
+        display: none !important;
+      }
+
+      /* Center only the actual lesson content at up to 800px */
+      #content.Mrphs-mainContent,
+      .Mrphs-sakai-lessonbuildertool,
+      .portletBody {
+        width: 100% !important;
+        max-width: 800px !important;
+        margin: 0 auto !important;
+        padding: 0 16px !important;
+        box-sizing: border-box !important;
+      }
+
+      /* Keep fullscreen image overlay working */
+      #img-fullscreen {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        min-width: 100vw !important;
+      }
+    `;
+    (document.head || document.documentElement).appendChild(style);
+  })();
+</script>
