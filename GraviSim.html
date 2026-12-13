@@ -4,7 +4,86 @@
 <html lang="en-GB" dir="ltr" class="Mrphs-html sakaiUserTheme-light js flexbox flexboxlegacy canvas canvastext webgl no-touch geolocation postmessage no-websqldatabase indexeddb hashchange history draganddrop websockets rgba hsla multiplebgs backgroundsize borderimage borderradius boxshadow textshadow opacity cssanimations csscolumns cssgradients cssreflections csstransforms csstransforms3d csstransitions fontface generatedcontent video audio localstorage sessionstorage webworkers no-applicationcache svg inlinesvg smil svgclippaths" style=""><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
         
         <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  (function fixThinStripLayout() {
+    const oldFix = document.getElementById('iframe-layout-fix');
+    if (oldFix) oldFix.remove();
 
+    const style = document.createElement('style');
+    style.id = 'iframe-layout-fix';
+    style.textContent = `
+      html, body {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow-x: hidden !important;
+      }
+
+      /* Hide eFundi/Sakai toolbars cleanly */
+      .Mrphs-topHeader,
+      .Mrphs-siteHierarchy,
+      .Mrphs-toolTitleNav,
+      #toolMenuWrap,
+      .navIntraTool {
+        display: none !important;
+      }
+
+      /* Center the outer lesson container at up to 800px */
+      #content.Mrphs-mainContent {
+        width: 100% !important;
+        max-width: 800px !important;
+        min-width: 0 !important;
+        margin: 0 auto !important;
+        padding: 16px !important;
+        box-sizing: border-box !important;
+      }
+
+      /* Force ALL nested wrapper divs to fill 100% width instead of shrinking */
+      #content div,
+      .Mrphs-sakai-lessonbuildertool,
+      .portletBody,
+      .itemclass,
+      .section,
+      .column,
+      .mainList,
+      .item,
+      .right-col,
+      .textbox,
+      .image-stripe-backgroundimg-E,
+      .container555 {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        box-sizing: border-box !important;
+        float: none !important;
+      }
+
+      p, .center {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      img {
+        max-width: 100% !important;
+        height: auto !important;
+      }
+
+      /* Keep fullscreen image overlay full viewport */
+      #img-fullscreen {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        min-width: 100vw !important;
+      }
+    `;
+    (document.head || document.documentElement).appendChild(style);
+  })();
+</script>
         <script>
             var portal = {
                 "bullhorns": {
@@ -1829,6 +1908,86 @@ document.getElementById("img-close-btn").addEventListener("click", () => {
       }
 
       /* Keep fullscreen image overlay working */
+      #img-fullscreen {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        min-width: 100vw !important;
+      }
+    `;
+    (document.head || document.documentElement).appendChild(style);
+  })();
+</script>
+<script>
+  (function fixThinStripLayout() {
+    const oldFix = document.getElementById('iframe-layout-fix');
+    if (oldFix) oldFix.remove();
+
+    const style = document.createElement('style');
+    style.id = 'iframe-layout-fix';
+    style.textContent = `
+      html, body {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow-x: hidden !important;
+      }
+
+      /* Hide eFundi/Sakai toolbars cleanly */
+      .Mrphs-topHeader,
+      .Mrphs-siteHierarchy,
+      .Mrphs-toolTitleNav,
+      #toolMenuWrap,
+      .navIntraTool {
+        display: none !important;
+      }
+
+      /* Center the outer lesson container at up to 800px */
+      #content.Mrphs-mainContent {
+        width: 100% !important;
+        max-width: 800px !important;
+        min-width: 0 !important;
+        margin: 0 auto !important;
+        padding: 16px !important;
+        box-sizing: border-box !important;
+      }
+
+      /* Force ALL nested wrapper divs to fill 100% width instead of shrinking */
+      #content div,
+      .Mrphs-sakai-lessonbuildertool,
+      .portletBody,
+      .itemclass,
+      .section,
+      .column,
+      .mainList,
+      .item,
+      .right-col,
+      .textbox,
+      .image-stripe-backgroundimg-E,
+      .container555 {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        box-sizing: border-box !important;
+        float: none !important;
+      }
+
+      p, .center {
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      img {
+        max-width: 100% !important;
+        height: auto !important;
+      }
+
+      /* Keep fullscreen image overlay full viewport */
       #img-fullscreen {
         width: 100vw !important;
         max-width: 100vw !important;
