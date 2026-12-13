@@ -1709,44 +1709,8 @@ if (paSystemJQueryOK()) {
         
 
                 <!-- Modal popup for profile picture changer -->
-        <div style='margin-left: -1000px !important;height:1px !important;' class="modal fade" id="profileImageUpload" tabindex="-1" role="dialog">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header"><h2>Change Profile Picture</h2></div>
-                    <div class="modal-body">
-                        <div id="remove-error" class="sak-banner-error">Error removing image</div>
-                        <div id="upload-error" class="sak-banner-error">Error uploading image</div>
-                        <label for="file">Upload</label>
-                        <input type="file" id="file" value="Choose a file" accept="image/*" aria-required="true">
-                        <div id="cropme">
-                            <img style="maxWidth: 100%">
-                        </div>
-                        <div id="cropToolbar">
-                            <div class="btn-toolbar toolbar-divider">
-                                <div class="btn-group">
-                                    <button class="profile-image-zoom-in btn btn-sm btn-default" aria-label="Zoom image in"></button>
-                                    <button class="profile-image-zoom-out btn btn-sm btn-default" aria-label="Zoom image out"></button>
-                                </div>
-                                <div class="btn-group">
-                                    <button class="profile-image-rotate btn btn-sm btn-default" aria-label="Rotate image right"></button>
-                                </div>
-                            </div>
-                            <div class="btn-toolbar toolbar-divider">
-                                <div class="btn-group">
-                                    <button class="profile-image-pan-up btn btn-sm btn-default" aria-label="Pan image up"></button>
-                                    <button class="profile-image-pan-down btn btn-sm btn-default" aria-label="Pan image down"></button>
-                                </div>
-                                <div class="btn-group">
-                                    <button class="profile-image-pan-left btn btn-sm btn-default" aria-label="Pan image left"></button>
-                                    <button class="profile-image-pan-right btn btn-sm btn-default" aria-label="Pan image right"></button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="button_color pull-left" id="save" disabled="disabled">Save</button>
-
-            </div>
+        <div style='margin-left: -1000px !important;height:1px !important;display: none !important;' class="modal fade" id="profileImageUpload" tabindex="-1" role="dialog">
+            
         </div>
     
 <div id="img-fullscreen">
