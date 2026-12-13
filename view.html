@@ -1,0 +1,1049 @@
+
+
+
+
+
+<!doctype html>
+<html lang="en" id='bd'>
+  <head>
+      <style>
+		  @media screen and (min-width: 751px) {
+  html, body {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE / legacy Edge */
+    width: 140vw;
+    margin-left: calc(4vw + 15px);
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Edge */
+  }
+}
+          iframe {
+              margin-top:-35px !important;
+			  overflow: hidden !important;
+			  height: 95vh;
+
+          }
+          @media screen and (min-width: 750px) {
+          iframe {
+              margin-left: 10vw;
+              margin-top:-55px !important;
+          }
+          }
+          .scrollbar {
+              position:fixed;
+              height:120vh;
+              width:100vw;
+              background: gray !important;
+              margin-left: 110vw;
+              margin-top:9vh;
+          }
+          /* THUMB STYLING (Inside your track) */
+.scrollbar-thumb {
+    width: 100%;
+    height: 50px; /* Calculated dynamically by JS */
+    background-color: #fff !important;
+    border-radius: 0px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin-left: 0%;
+    margin-top:0vh;
+}
+
+.scrollbar-thumb:active {
+    cursor: default;
+}
+      </style>
+      
+      <script>
+		  window.addEventListener('message', (event) => {
+    if (event.data?.type === 'setIframeHeight' && typeof event.data.height === 'number') {
+        document.getElementById('Iframe').style.height = event.data.height - 190 + 'px';
+        document.getElementById('bd').style.marginTop = '-150px !important';
+    }
+});
+	  </script>
+      
+    <script>
+      // This must run AS SOON as possible, even before window.onload
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual'
+      }
+
+      window.onload = function () {
+        // 1. Website loaded -> wait 10ms
+        setTimeout(function () {
+          // 2. Goto top
+          window.scrollTo(0, 0)
+          console.log('Scrolled to top')
+
+          // 3. Wait another 10ms -> start removing loader
+          setTimeout(function () {
+            const loader = document.getElementById('preloader')
+
+            // Start fade
+            loader.style.transition = 'opacity 0.5s ease'
+            loader.style.opacity = '0'
+            loader.style.visibility = 'hidden'
+
+            // 4. Final Cleanup (Physical removal)
+            // We wait for the 0.5s fade to finish so it looks smooth
+            setTimeout(function () {
+              loader.style.display = 'none'
+              loader.style.zIndex = '-1'
+              // Ensure hash is set without jumping the page again
+              if (window.location.hash !== '#top') {
+                history.replaceState(null, null, '#top')
+              }
+            }, 500)
+
+            console.log('Loader removing...')
+          }, 10000000)
+        }, 100)
+      }
+
+      // The "Hard Reload" fix for the browser Back button
+      window.addEventListener('pageshow', function (event) {
+        if (event.persisted) {
+          window.location.reload()
+        }
+      })
+    </script>
+    <script>
+      window.addEventListener('pageshow', function (event) {
+        // event.persisted is true if the page is loaded from the cache
+        if (event.persisted) {
+          console.log('Back button detected - forcing hard reload')
+          window.location.reload()
+        }
+      })
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Riaan Van Wyk | Software Engineer</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+      
+      <style>
+          
+          @media screen and (max-width: 750px)
+          {
+              html, body {
+                  margin-left: -15px !important;
+                  width: 100vw !important;
+				                overflow: visible !important;
+								
+                  
+              }
+          }
+                  @media screen and (min-width: 751px)
+          {
+              html, body {
+
+				                
+								width: 140vw;
+								margin-left:calc(4vw + 15px);
+                  
+              }
+          }  
+          
+          html, body {
+  overflow-x: hidden !important;
+  max-width: 120%;
+
+}
+body {
+  overflow-x: hidden !important;
+  position: relative;
+
+}
+      @font-face {
+  font-family: "Segoe UI";
+  src: url("https://riaanvanwyk.onrender.com/SEGOEUI.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Segoe UI";
+  src: url("https://riaanvanwyk.onrender.com/Segoe%20UI%20Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Segoe UI";
+  src: url("https://riaanvanwyk.onrender.com/Segoe%20UI%20Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Segoe UI";
+  src: url("https://riaanvanwyk.onrender.com/Segoe%20UI%20Bold%20Italic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, sans-serif;
+    margin-left:-14%;
+}
+          @media screen and (max-width: 750px) {
+              body {
+                  margin-left: 0px !important;
+              }
+          }
+          
+          *{font-family: "Segoe UI" !important;}
+      </style>
+      
+	<style>.nav-item {color: rgb(36, 39, 40) !important;} * {line-height: 1.3 !important;}
+	
+	
+	.title {
+	font-size: 2.2em !important;
+	
+	}
+    
+	.btn-img {width: 240px !important;margin-left:-8px !important;height:55px;
+        
+        background: transparent !important;
+        
+        }
+	.subtitle {
+	font-size: 1.5em !important;
+	
+	}
+        
+        @media screen and (max-width: 750px) {
+            .btn123 {
+                display:block;
+            }
+        }
+	
+	.text {
+	font-size: .95em !important;
+	line-height: 1.3 !important;
+	}
+	.fullwimg {width: 100%;aspect-ratio: 16/9;margin-bottom:-15px;}
+	.actual-content {
+	color:#fff;
+	width:180%;
+	text-align: left}
+	body {margin-top: -360px !important;}
+	.site-dynamic {max-width:5000px !important;}
+	* {background-color: rgb(36, 39, 40) !important}
+	@media only screen and (min-width: 1000px) {
+	.site-dynamic {margin-top: 80px !important;}
+	}
+	@media only screen and (min-width: 992px) {
+	.site-dynamic {margin-top: 80px !important;}
+	}
+	@media only screen and (max-width: 700px) {
+	
+	video{
+		width: 100% !important;
+	}
+	.actual-content {max-width: 100vw !important;}
+	}
+	</style>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Libre+Baskerville:ital,wght@0,400..700;1,400..700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="stylesss.css" />
+      <script>
+  (function fixParentImmediately() {
+    // 1. Inject clean layout overrides before body renders
+    const style = document.createElement('style');
+    style.id = 'parent-layout-fix';
+    style.textContent = `
+      html, body {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        background-color: rgb(36, 39, 40) !important;
+      }
+
+      /* Hide unused template sections and negative-margin elements */
+      .navbar, .padder, .hero-section, .about-img, #about video,
+      #skills, #portfolio, #contact-section, .contact-sider,
+      #preloader, #sitew, .scrollbar {
+        display: none !important;
+      }
+
+      /* Force every wrapper around #Iframe to full centered width */
+      #top.site-dynamic, #about, #about .container, #about .row, #imagemain2 {
+        display: block !important;
+        width: 100% !important;
+        max-width: 860px !important;
+        min-width: 0 !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        float: none !important;
+      }
+
+      #top.site-dynamic {
+        padding: 20px 16px !important;
+      }
+
+      iframe#Iframe {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 100% !important;
+        min-height: 90vh !important;
+        margin: 0 auto !important;
+        border: none !important;
+        border-radius: 12px !important;
+        background: #fff !important;
+      }
+    `;
+    document.head.appendChild(style);
+
+    // 2. Prevent legacy scripts from crashing on missing IDs (#imagemain, #contactForm, #msg)
+    const origGetById = document.getElementById.bind(document);
+    document.getElementById = function (id) {
+      const el = origGetById(id);
+      if (el) return el;
+      if (id === 'imagemain' || id === 'contactForm' || id === 'msg') {
+        const dummy = document.createElement('div');
+        dummy.id = id;
+        return dummy;
+      }
+      return null;
+    };
+
+    // 3. Handle iframe height messages cleanly
+    window.addEventListener('message', (event) => {
+      if (event.data?.type === 'setIframeHeight' && typeof event.data.height === 'number') {
+        const frame = origGetById('Iframe');
+        if (frame) {
+          frame.style.setProperty('height', Math.max(event.data.height, 500) + 'px', 'important');
+        }
+      }
+    });
+  })();
+</script>
+  </head>
+
+  <body >
+  <div id='sitew' style='width:100%'>.</div>
+    <div id="top" class="site-dynamic">
+      <div class="padder bg-dark">.</div>
+      <nav style='z-index: -100 !important' class="navbar navbar-expand-lg navbar-dark">
+        <div class="container  align-items-center">
+          <!-- Left: Brand -->
+          <a style='color:rgb(36, 39, 40)' class="navbar-brand fw-bold tracking-wide" href="#">
+            RIAAN VAN WYK<br><br><img style='width: 1000px !important;height: 1px !important' src="https://riaanvanwyk.onrender.com/img1.png">
+          </a>
+
+          <!-- Mobile toggle -->
+          <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainNav"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+            
+            
+
+          <!-- Center: Nav links -->
+          <div
+            class="collapse navbar-collapse justify-content-center"
+            id="mainNav"
+          >
+            
+          </div>
+
+          <!-- Right: Button -->
+          <a
+            href="./downloadcv.html"
+            target="_blank"
+			style='margin-left: 1000px !important'
+            class="header-btn btn btn-md btn-primry px-0 rounded-pill text-uppercase ms-3"
+          >
+            
+          </a>
+        </div>
+      </nav>
+
+      <div class="padder bg-dark">.</div>
+      <div class="padder bg-dark">.</div>
+      <div class="padder bg-dark">.</div>
+
+      <section class="hero-section">
+        <div class="container">
+          <div class="row align-items-center">
+            <!-- LEFT TEXT -->
+            
+
+            <!-- RIGHT IMAGE -->
+            <div class="col-lg-6 text-center mt-5 mt-lg-0">
+              <div class="scrollbar" id="customScrollbar">
+    <div class="scrollbar-thumb" id="scrollbarThumb"></div>
+  </div>
+          </div>
+        </div>
+      </section>
+      <div class="padder bg-dark">.</div>
+      <div class="padder bg-dark">.</div>
+      <div class="padder bg-dark">.</div>
+          
+      <section id="about" class="about-section bg-dark">
+        <div class="container">
+          <div class="row align-items-center">
+            <!-- LEFT IMAGE -->
+			
+            <div id="imagemain2" class="col-lg-12">
+              <img
+                src="./cs50pCert.png"
+                alt="Riaan Van Wyk"
+                class="about-img img-fluid shadow"
+				style='margin-top:-1200px !important;margin-left:-20px !important;display:inline-block !important;'
+              />
+			  <video  style='margin-top:-300px' width="640" height="0" controls>
+			  <source src="./vid.mp4" type="video/mp4">
+			  Your browser does not support the video tag.
+			</video>
+			
+			
+			
+			<iframe id="Iframe" scrolling="no" style='width:100vw' ></iframe>
+                
+                
+<script>
+(function () {
+    const BASE_URL = 'https://riaanvanwyk.vercel.app/';
+
+    // Everything after "?", plus any #fragment
+    let raw = location.search.slice(1) + location.hash;
+
+    // Decode if URL-encoded
+    if (/%[0-9A-Fa-f]{2}/.test(raw)) {
+        try { raw = decodeURIComponent(raw); } catch (e) {}
+    }
+
+    const frame = document.getElementById('Iframe');
+    const msg = document.getElementById('msg');
+
+    if (!raw) {
+        msg.textContent = 'Usage: view.html?page.html';
+        msg.hidden = false;
+        return;
+    }
+
+    // Block dangerous protocols like javascript: or data:
+    if (/^(javascript|data|vbscript|file):/i.test(raw)) {
+        msg.textContent = 'Invalid URL.';
+        msg.hidden = false;
+        return;
+    }
+
+    // If it already starts with http:// or https://, use as-is; otherwise prepend BASE_URL
+    const finalUrl = /^https?:\/\//i.test(raw)
+        ? raw
+        : BASE_URL + raw.replace(/^\/+/, '');
+
+    frame.src = finalUrl;
+    frame.hidden = false;
+})();
+</script>
+			
+			
+			
+			
+			
+			</div>
+
+            <!-- RIGHT TEXT -->
+            <div class="col-lg-8 text-white">
+              
+
+
+
+              <div class="tech-stack d-flex flex-wrap gap-3">
+
+              </div>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+     
+      <section id="skills" class="skills-section dark-bg text-white">
+        <div class="container text-center">
+          <!-- Section Header -->
+          
+         
+          <!-- Skill Cards -->
+          <div class="row g-4">
+            
+
+            <!-- Engineering -->
+            
+          </div>
+        </div>
+      </section>
+
+
+      <section id="portfolio" class="skills-section dark-bg text-white">
+        <div class="container text-center">
+          
+         
+        
+          <!-- Skill Cards -->
+          <div class="row g-4">
+            
+        </div>
+      </section>
+
+
+      <section
+        style="float: left !important"
+        id="contact-section"
+        class="py-0 dark-bg text-white"
+      >
+        <div class="container" style="max-width: 200vw">
+          <div class="text-center mb-5">
+            <h2 class="section-title mb-3 fancy-font">
+              
+            </h2>
+           
+          </div>
+
+          
+        </div>
+      </section>
+      <section
+        class="contact-sider mobi-bot"
+        style="
+          float: left;
+          width: 230px;
+          
+        "
+      >
+
+
+                  <script>
+            document.getElementById('contactForm').addEventListener('submit', function(event) {
+  // Prevent the default browser form submission (the ghost reload)
+  event.preventDefault();
+
+  // Grab the data the user typed into the fields
+  const name = document.getElementById('userName').value;
+  const email = document.getElementById('userEmail').value;
+  const message = document.getElementById('userMessage').value;
+
+let emailBody = `Name: ${name}%0D%0AEmail: ${email}%0D%0AMessage: ${message}`;
+
+  // Redirect the browser to open their mail app instantly
+  window.location.href = "mailto:riaanvwyk@proton.me?subject=&body=" + emailBody;
+});
+          </script>
+
+
+      </section>
+      <script>
+        // Legacy smooth scroll helper (Modified to work seamlessly with native elements)
+        function smoothScrollTo(targetY, duration) {
+          const startY = window.scrollY
+          const distance = targetY - startY
+          const startTime = Date.now()
+
+          function animation() {
+            const now = Date.now()
+            const time = Math.min(1, (now - startTime) / duration)
+
+            // Ease-in-out curve
+            const eased = 0.5 * (1 - Math.cos(Math.PI * time))
+
+            window.scrollTo(0, startY + distance * eased)
+
+            if (time < 1) {
+              requestAnimationFrame(animation)
+            }
+          }
+
+          animation()
+        }
+
+        // Cleaned up navigation targets
+        function portfolio() {
+          const el = document.getElementById('portfolio')
+          if (!el) return
+          smoothScrollTo(el.offsetTop - 10, 600)
+        }
+
+        function skills() {
+          const el = document.getElementById('skills')
+          if (!el) return
+          smoothScrollTo(el.offsetTop - 10, 600)
+        }
+
+        function about() {
+          const el = document.getElementById('about')
+          if (!el) return
+          smoothScrollTo(el.offsetTop - 10, 600)
+        }
+
+        // Both desktop and mobile navbar items now target this unified function safely!
+function contact() {
+  // Change 'contact' or 'contact-s' to 'contact-section'
+  const el = document.getElementById('contact-section')
+  if (!el) return
+
+  const target = el.offsetTop - 10
+
+  // Smooth scroll using your legacy animation
+  smoothScrollTo(target, 600) // 600ms duration
+}
+
+        function contact2() {
+          contact() // Proxies to main contact to preserve layout consistency
+        }
+      </script>
+      <script>
+        // Legacy smooth scroll helper
+        function smoothScrollTo(targetY, duration) {
+          const startY = window.scrollY
+          const distance = targetY - startY
+          const startTime = Date.now()
+
+          function animation() {
+            const now = Date.now()
+            const time = Math.min(1, (now - startTime) / duration)
+
+            // Ease-in-out curve
+            const eased = 0.5 * (1 - Math.cos(Math.PI * time))
+
+            window.scrollTo(0, startY + distance * eased)
+
+            if (time < 1) {
+              requestAnimationFrame(animation)
+            }
+          }
+
+          animation()
+        }
+
+        // Your function using legacy smooth scroll
+        function contact2() {
+          const el = document.getElementById('contact2')
+          if (!el) return
+
+          const target = el.offsetTop + 70
+
+          // Smooth scroll using legacy animation
+          smoothScrollTo(target, 600) // 600ms duration
+        }
+
+        function portfolio() {
+          const el = document.getElementById('portfolio')
+          if (!el) return
+
+          const target = el.offsetTop - 10
+
+          // Smooth scroll using legacy animation
+          smoothScrollTo(target, 600) // 600ms duration
+        }
+
+        function skills() {
+          const el = document.getElementById('skills')
+          if (!el) return
+
+          const target = el.offsetTop - 10
+
+          // Smooth scroll using legacy animation
+          smoothScrollTo(target, 600) // 600ms duration
+        }
+
+        function about() {
+          const el = document.getElementById('about')
+          if (!el) return
+
+          const target = el.offsetTop - 10
+
+          // Smooth scroll using legacy animation
+          smoothScrollTo(target, 600) // 600ms duration
+        }
+
+function contact() {
+  // Change 'contact' or 'contact-s' to 'contact-section'
+  const el = document.getElementById('contact-section')
+  if (!el) return
+
+  const target = el.offsetTop - 10
+
+  // Smooth scroll using your legacy animation
+  smoothScrollTo(target, 600) // 600ms duration
+}
+      </script>
+      </div>
+    </section>
+      
+
+      <!-- Bootstrap JS -->
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    </div>
+  </body>
+  <div
+    id="preloader"
+    class="d-flex justify-content-center align-items-center top-0 start-0 w-100 py-4 "
+    style="z-index: 9999;background: rgb(36, 39, 40) !important;"
+       
+  >
+    <script>
+	console.log(document.getElementById('imagemain').clientWidth)
+	console.log(document.getElementById('sitew').clientWidth)
+	
+	setInterval(() => {
+    const img = document.getElementById('imagemain');
+    const site = document.getElementById('sitew');
+	if (site.clientWidth > 700) {
+    img.style.marginLeft = ((site.clientWidth - img.clientWidth) / 2)*1.05-100 + "px";
+	} else {
+	img.style.marginLeft = ((site.clientWidth - img.clientWidth) / 2)*1.05 + "px";
+	}
+}, 1);
+	</script>
+  </div>
+<script>
+    const scrollbar = document.getElementById('scrollbarThumb');
+    let isDragging = false;
+    let startY;
+    let startScrollTop;
+
+    // 1. Update the thumb position whenever the page scrolls (whether by mousewheel or dragging)
+    window.addEventListener('scroll', () => {
+        const scrollTop = document.documentElement.scrollTop || window.scrollY;
+        const scrollHeight = document.documentElement.scrollHeight;
+        const clientHeight = document.documentElement.clientHeight;
+        const scrollableHeight = scrollHeight - clientHeight;
+
+        if (scrollableHeight > 0) {
+            const scrollPercent = (scrollTop / scrollableHeight) * 97;
+            scrollbar.style.marginTop = scrollPercent + "vh";
+        }
+    });
+
+    // 2. Start dragging when the user clicks the scrollbar thumb
+    scrollbar.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        startY = e.clientY; 
+        startScrollTop = document.documentElement.scrollTop || window.scrollY; 
+        
+        // Prevent text highlighting while dragging
+        document.body.style.userSelect = 'none'; 
+        
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+    });
+
+    // 3. Move the page as the user drags their mouse
+    function onMouseMove(e) {
+        if (!isDragging) return;
+        
+        // How far the mouse moved in pixels
+        const deltaY = e.clientY - startY;
+        
+        const scrollHeight = document.documentElement.scrollHeight;
+        const clientHeight = document.documentElement.clientHeight;
+        const scrollablePageHeight = scrollHeight - clientHeight;
+        
+        // Calculate the height of 97vh in actual pixels
+        const trackHeightInPixels = (97 / 100) * window.innerHeight;
+        
+        // Figure out the ratio between the page height and your custom track height
+        const scrollRatio = scrollablePageHeight / trackHeightInPixels;
+        
+        // Move the actual page. This will automatically trigger the 'scroll' event listener above, 
+        // which will move the thumb perfectly in sync.
+        window.scrollTo(0, startScrollTop + (deltaY * scrollRatio));
+    }
+
+    // 4. Stop dragging when the mouse is released
+    function onMouseUp() {
+        isDragging = false;
+        document.body.style.userSelect = ''; // Re-enable text highlighting
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+    }
+</script>
+	<style>
+		@media screen and (max-width: 750px) {
+          iframe {
+              margin-left: 3vw;
+              
+          }
+	</style>
+    
+    <script>
+  (function fixParentLayout() {
+    // 1. Inject high-specificity CSS overrides to neutralize the conflicting rules
+    const style = document.createElement('style');
+    style.id = 'parent-layout-fix';
+    style.textContent = `
+      html, body {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        background-color: rgb(36, 39, 40) !important;
+      }
+
+      /* Hide empty spacer sections, broken negative-margin media, and custom scrollbar */
+      .navbar,
+      .padder,
+      .hero-section,
+      .about-img,
+      #about video,
+      #skills,
+      #portfolio,
+      #contact-section,
+      .contact-sider,
+      #preloader,
+      #sitew,
+      .scrollbar {
+        display: none !important;
+      }
+
+      /* Center the wrapper container cleanly */
+      #top.site-dynamic,
+      #about,
+      #about .container,
+      #about .row,
+      #imagemain2 {
+        width: 100% !important;
+        max-width: 860px !important;
+        min-width: 0 !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        float: none !important;
+      }
+
+      #top.site-dynamic {
+        padding: 20px 16px !important;
+      }
+
+      /* Make the iframe span the full width of the centered container */
+      iframe#Iframe {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 90vh !important;
+        margin: 0 auto !important;
+        border: none !important;
+        border-radius: 12px !important;
+        background: #fff !important;
+      }
+    `;
+    (document.head || document.documentElement).appendChild(style);
+
+    // 2. Ensure #msg exists so the URL parser script never throws a null TypeError
+    const frame = document.getElementById('Iframe');
+    if (frame && !document.getElementById('msg')) {
+      const msg = document.createElement('p');
+      msg.id = 'msg';
+      msg.hidden = true;
+      msg.style.cssText = 'color: #ccc; text-align: center; padding: 40px 20px;';
+      frame.parentNode.insertBefore(msg, frame);
+
+      // Re-run URL assignment in case the earlier script aborted on null `msg`
+      let url = location.search.slice(1) + location.hash;
+      if (/^https?%3A/i.test(url)) {
+        try { url = decodeURIComponent(url); } catch (e) {}
+      }
+      if (/^https?:\/\//i.test(url)) {
+        frame.src = url;
+        frame.hidden = false;
+      } else {
+        msg.textContent = url
+          ? 'Only http:// and https:// URLs can be shown.'
+          : 'Usage: view.html?https://example.com';
+        msg.hidden = false;
+      }
+    }
+
+    // 3. Fix the height listener so it doesn't chop off 190px from the bottom
+    window.addEventListener('message', (event) => {
+      if (event.data?.type === 'setIframeHeight' && typeof event.data.height === 'number') {
+        const target = document.getElementById('Iframe');
+        if (target) {
+          target.style.setProperty('height', Math.max(event.data.height - 190, 400) + 'px', 'important');
+        }
+      }
+    });
+  })();
+</script>
+<script>
+  (function fixViewer() {
+    // 1. Ensure the unclosed @media rule doesn't swallow anything and enforce full-width layout
+    const style = document.createElement('style');
+    style.id = 'clean-viewer-style';
+    style.textContent = `
+      html, body {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        background-color: rgb(36, 39, 40) !important;
+      }
+
+      .navbar, .padder, .hero-section, .about-img, #about video,
+      #skills, #portfolio, #contact-section, .contact-sider,
+      #preloader, #sitew, .scrollbar {
+        display: none !important;
+      }
+
+      #top.site-dynamic, #about, #about .container, #about .row, #imagemain2 {
+        display: block !important;
+        width: 100% !important;
+        max-width: 860px !important;
+        min-width: 0 !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        float: none !important;
+      }
+
+      #top.site-dynamic {
+        padding: 20px 16px !important;
+      }
+
+      iframe#Iframe {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 100% !important;
+        height: 92vh;
+        margin: 0 auto !important;
+        border: none !important;
+        border-radius: 12px !important;
+        background: #fff !important;
+      }
+    `;
+    document.head.appendChild(style);
+
+    // 2. Allow scrolling as fallback until/unless child sends exact height
+    const frame = document.getElementById('Iframe');
+    if (frame) {
+      frame.removeAttribute('scrolling');
+      frame.style.overflow = 'hidden';
+    }
+
+    // 3. Resize smoothly when child posts height (without subtracting 190px)
+    window.addEventListener('message', (event) => {
+      if (event.data?.type === 'setIframeHeight' && typeof event.data.height === 'number' && frame) {
+        frame.setAttribute('scrolling', 'no');
+        frame.style.setProperty('height', (event.data.height - 24) + 'px', 'important');
+      }
+    });
+  })();
+</script>
+</html>
+<script>
+  (function fixViewerParentOnly() {
+    // 1. Ensure clean layout and blend iframe background into the dark page
+    const style = document.createElement('style');
+    style.id = 'clean-viewer-style';
+    style.textContent = `
+      html, body {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        background-color: rgb(36, 39, 40) !important;
+      }
+
+      .navbar, .padder, .hero-section, .about-img, #about video,
+      #skills, #portfolio, #contact-section, .contact-sider,
+      #preloader, #sitew, .scrollbar {
+        display: none !important;
+      }
+
+      #top.site-dynamic, #about, #about .container, #about .row, #imagemain2 {
+        display: block !important;
+        width: 100% !important;
+        max-width: 860px !important;
+        min-width: 0 !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        float: none !important;
+      }
+
+      #top.site-dynamic {
+        padding: 20px 16px !important;
+      }
+
+      iframe#Iframe {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 100% !important;
+        height: 92vh;
+        margin: 0 auto !important;
+        border: none !important;
+        border-radius: 12px !important;
+        background: transparent !important;
+      }
+    `;
+    document.head.appendChild(style);
+
+    const frame = document.getElementById('Iframe');
+    if (frame) {
+      frame.removeAttribute('scrolling');
+      frame.style.overflow = 'auto';
+    }
+
+    // 2. Intercept postMessage BEFORE other listeners and trim the child's dead Sakai footer height
+    const CHILD_BOTTOM_PADDING_OFFSET = 260; // Adjust this number slightly up/down if needed
+
+    window.addEventListener(
+      'message',
+      (event) => {
+        if (event.data?.type === 'setIframeHeight' && typeof event.data.height === 'number' && frame) {
+          event.stopImmediatePropagation(); // Stops the old <head> listener from overwriting height
+          const trimmedHeight = Math.max(event.data.height - CHILD_BOTTOM_PADDING_OFFSET, 400);
+          frame.setAttribute('scrolling', 'no');
+          frame.style.setProperty('height', trimmedHeight + 'px', 'important');
+        }
+      },
+      true // Capture phase runs first
+    );
+  })();
+</script>
+
