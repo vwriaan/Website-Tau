@@ -1695,3 +1695,28 @@ document.getElementById("img-fullscreen").addEventListener("click", () => {
 document.getElementById("img-close-btn").addEventListener("click", () => {
     document.getElementById("img-fullscreen").style.display = "none";
 });</script></html>
+
+				<script>
+  function sendHeight() {
+    const height = Math.max(
+      document.documentElement.scrollHeight,
+      document.body ? document.body.scrollHeight : 0
+    );
+
+    window.parent.postMessage(
+      {
+        type: 'setIframeHeight',
+        height: height
+      },
+      '*' // Replace '*' with your parent page's origin in production, e.g. 'https://example.com'
+    );
+  }
+
+  window.addEventListener('load', sendHeight);
+  window.addEventListener('resize', sendHeight);
+
+  // Catches dynamic content changes (accordions, tabs, async data, fonts)
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(sendHeight).observe(document.documentElement);
+  }
+</script>
