@@ -1219,6 +1219,7 @@ function contact() {
 
   // 6. Smooth inertial wheel scrolling
   const SMOOTHNESS = 0.2; // Lower = floatier (0.08 - 0.25)
+	const SCROLL_MULTIPLIER = 5;
   let deltaBuffer = 0;
   let rafId = null;
 
@@ -1229,7 +1230,7 @@ function contact() {
       return;
     }
 
-    const step = deltaBuffer * SMOOTHNESS * 3;
+    const step = deltaBuffer * SMOOTHNESS;
     deltaBuffer -= step;
     window.scrollBy(0, step);
 
@@ -1245,7 +1246,7 @@ function contact() {
     let delta = e.deltaY;
     if (e.deltaMode === 1) delta *= 32;
     else if (e.deltaMode === 2) delta *= window.innerHeight;
-
+	delta *= SCROLL_MULTIPLIER; // <-- Add this line
     deltaBuffer += delta;
 
     // Clamp buffer at page boundaries so it doesn't lag when reversing direction
