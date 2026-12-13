@@ -1267,3 +1267,185 @@ function contact() {
     }
   });
 </script>
+
+<script>
+(() => {
+  // Remove any duplicate scrollbar if script runs twice
+  const oldTrack = document.getElementById('custom-scroll-track');
+  if (oldTrack) oldTrack.remove();
+
+  // 1. Hide native scrollbars and style the custom #33a6ff scrollbar
+  const style = document.createElement('style');
+  style.id = 'custom-scrollbar-style';
+  style.textContent = `
+    html, body {
+      -ms-overflow-style: none !important;
+      scrollbar-width: none !important;
+    }
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none !important;
+    }
+    #custom-scroll-track {
+      position: fixed !important;
+      top: 4px !important;
+      right: 4px !important;
+      width: 8px !important;
+      height: calc(100vh - 8px) !important;
+      background-color: rgba(255, 255, 255, 0.12) !important;
+      border-radius: 99px !important;
+      z-index: 999999 !important;
+      transition: width 0.15s ease, background-color 0.15s ease !important;
+    }
+    #custom-scroll-track:hover,
+    #custom-scroll-track.dragging {
+      width: 12px !important;
+      background-color: rgba(255, 255, 255, 0.2) !important;
+    }
+    #custom-scroll-thumb {
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: 50px !important;
+      background-color: #33a6ff !important;
+      border-radius: 99px !important;
+      cursor: grab !important;
+      user-select: none !important;
+      transition: background-color 0.15s ease !important;
+    }
+    #custom-scroll-thumb:hover,
+    #custom-scroll-track.dragging #custom-scroll-thumb {
+      background-color: #66bdff !important;
+    }
+    #custom-scroll-track.dragging #custom-scroll-thumb {
+      cursor: grabbing !important;
+    }
+  `;
+  document.head.appendChild(style);
+
+  // 2. Create custom scrollbar elements
+  const track = document.createElement('div');
+  track.id = 'custom-scroll-track';
+
+  const thumb = document.createElement('div');
+  thumb.id = 'custom-scroll-thumb';
+
+  track.appendChild(thumb);
+  document.body.appendChild(track);
+
+  const THUMB_HEIGHT = 50;
+  const getMaxScroll = () =>
+    Math.max(
+      document.documentElement.scrollHeight - window.innerHeight,
+      document.body ? document.body.scrollHeight - window.innerHeight : 0,
+      0
+    );
+
+  // 3. Sync thumb position with native window scroll
+  const updateThumb = () => {
+    const maxScroll = getMaxScroll();
+    if (maxScroll <= 0) {
+      track.style.display = 'none';
+      return;
+    }
+    track.style.display = 'block';
+
+    const scrollRatio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+    const thumbTop = scrollRatio * (track.clientHeight - THUMB_HEIGHT);
+    thumb.style.transform = `translateY(${thumbTop}px)`;
+  };
+
+  window.addEventListener('scroll', updateThumb, { passive: true });
+  window.addEventListener('resize', updateThumb);
+  window.addEventListener('load', updateThumb);
+  new ResizeObserver(updateThumb).observe(document.documentElement);
+  if (document.body) new ResizeObserver(updateThumb).observe(document.body);
+
+  // 4. Dragging the thumb
+  let isDragging = false;
+  let startY = 0;
+  let startScrollY = 0;
+
+  thumb.addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    isDragging = true;
+    startY = e.clientY;
+    startScrollY = window.scrollY;
+    track.classList.add('dragging');
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    const scrollableTrack = track.clientHeight - THUMB_HEIGHT;
+    const scrollDelta = ((e.clientY - startY) / scrollableTrack) * getMaxScroll();
+    window.scrollTo({ top: startScrollY + scrollDelta, behavior: 'instant' });
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    track.classList.remove('dragging');
+  });
+
+  // 5. Clicking on the track to jump
+  track.addEventListener('mousedown', (e) => {
+    if (e.target === thumb) return;
+    const rect = track.getBoundingClientRect();
+    const clickRatio = (e.clientY - rect.top) / rect.height;
+    window.scrollTo({ top: clickRatio * getMaxScroll(), behavior: 'smooth' });
+  });
+
+  // 6. Smooth inertial wheel scrolling (parent + iframe)
+  const SCROLL_MULTIPLIER = 3;
+  const SMOOTHNESS = 0.14;
+  let deltaBuffer = 0;
+  let rafId = null;
+
+  const tick = () => {
+    if (Math.abs(deltaBuffer) < 0.5) {
+      deltaBuffer = 0;
+      rafId = null;
+      return;
+    }
+
+    const step = deltaBuffer * SMOOTHNESS;
+    deltaBuffer -= step;
+    window.scrollBy({ top: step, left: 0, behavior: 'instant' });
+
+    rafId = requestAnimationFrame(tick);
+  };
+
+  function handleWheelDelta(rawDeltaY, deltaMode) {
+    let delta = rawDeltaY;
+    if (deltaMode === 1) delta *= 32;
+    else if (deltaMode === 2) delta *= window.innerHeight;
+
+    delta *= SCROLL_MULTIPLIER;
+    deltaBuffer += delta;
+
+    const maxScroll = getMaxScroll();
+    const projected = window.scrollY + deltaBuffer;
+    if (projected < 0) deltaBuffer = -window.scrollY;
+    else if (projected > maxScroll) deltaBuffer = maxScroll - window.scrollY;
+
+    if (!rafId) {
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.metaKey) return;
+    e.preventDefault();
+    handleWheelDelta(e.deltaY, e.deltaMode);
+  }, { passive: false });
+
+  window.addEventListener('message', (event) => {
+    if (event.data?.type === 'iframeWheel' && typeof event.data.deltaY === 'number') {
+      handleWheelDelta(event.data.deltaY, event.data.deltaMode || 0);
+    }
+  });
+
+  updateThumb();
+})();
+</script>
