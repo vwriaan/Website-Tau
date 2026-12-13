@@ -1231,7 +1231,7 @@ function contact() {
 
     const step = deltaBuffer * SMOOTHNESS * 3;
     deltaBuffer -= step;
-    window.scrollBy(0, step * 3);
+    window.scrollBy(0, step * 15);
 
     rafId = requestAnimationFrame(tick);
   };
