@@ -98,7 +98,7 @@ window.addEventListener(
         frame.style.setProperty('border-radius', '12px', 'important');
         document.body.style.overflow = 'auto';
 
-        window.scrollTo(0, savedScrollY);
+        window.scrollTo({ top: savedScrollY, left: 0, behavior: 'instant' });
       }
       return;
     }
