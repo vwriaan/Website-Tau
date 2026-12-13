@@ -1720,3 +1720,50 @@ document.getElementById("img-close-btn").addEventListener("click", () => {
     new ResizeObserver(sendHeight).observe(document.documentElement);
   }
 </script>
+
+				<script>
+  (function fixLayoutWidth() {
+    function applyFixes() {
+      // Fix html and body width/overflow
+      [document.documentElement, document.body].forEach((el) => {
+        if (!el) return;
+        el.style.setProperty('width', '100%', 'important');
+        el.style.setProperty('max-width', '100%', 'important');
+        el.style.setProperty('min-width', '0', 'important');
+        el.style.setProperty('overflow-x', 'hidden', 'important');
+      });
+
+      if (document.body) {
+        document.body.style.setProperty('margin-top', '-222px', 'important');
+        document.body.style.setProperty('margin-left', '0', 'important');
+      }
+
+      // Reset inline width overrides on wrapper divs so they don't stay narrow
+      document.querySelectorAll('div').forEach((div) => {
+        if (div.id === 'img-fullscreen') return;
+        const w = div.style.width;
+        const mw = div.style.maxWidth;
+        const minW = div.style.minWidth;
+        if (w && w.includes('800px')) div.style.removeProperty('width');
+        if (mw && mw.includes('800px')) div.style.removeProperty('max-width');
+        if (minW && minW.includes('800px')) div.style.removeProperty('min-width');
+      });
+
+      // Center the main content area up to 800px
+      const targets = document.querySelectorAll('.Mrphs-mainContent, .portletBody');
+      targets.forEach((el) => {
+        el.style.setProperty('max-width', '800px', 'important');
+        el.style.setProperty('width', '100%', 'important');
+        el.style.setProperty('margin-left', 'auto', 'important');
+        el.style.setProperty('margin-right', 'auto', 'important');
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', applyFixes);
+    } else {
+      applyFixes();
+    }
+    window.addEventListener('load', applyFixes);
+  })();
+</script>
