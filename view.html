@@ -1229,7 +1229,7 @@ function contact() {
       return;
     }
 
-    const step = deltaBuffer * SMOOTHNESS;
+    const step = deltaBuffer * SMOOTHNESS * 3;
     deltaBuffer -= step;
     window.scrollBy(0, step);
 
