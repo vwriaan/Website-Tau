@@ -1450,3 +1450,47 @@ function contact() {
   updateThumb();
 })();
 </script>
+
+<script>
+(() => {
+  const style = document.createElement('style');
+  style.id = 'mobile-iframe-width-fix';
+  style.textContent = `
+    @media screen and (max-width: 750px) {
+      html, body {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow-x: hidden !important;
+      }
+
+      #top.site-dynamic {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        padding: 12px 0 !important;
+        margin: 0 !important;
+      }
+
+      #about,
+      #about .container,
+      #about .row,
+      #imagemain2 {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      iframe#Iframe {
+        display: block !important;
+        width: 94vw !important;
+        max-width: 94vw !important;
+        min-width: 94vw !important;
+        margin: 0 auto !important;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+})();
+</script>
