@@ -1218,7 +1218,7 @@ function contact() {
   });
 
   // 6. Smooth inertial wheel scrolling
-  const SMOOTHNESS = 0.15; // Lower = floatier (0.08 - 0.25)
+  const SMOOTHNESS = 0.25; // Lower = floatier (0.08 - 0.25)
 	const SCROLL_MULTIPLIER = 200;
   let deltaBuffer = 0;
   let rafId = null;
@@ -1232,7 +1232,7 @@ function contact() {
 
     const step = deltaBuffer * SMOOTHNESS;
     deltaBuffer -= step;
-    window.scrollBy(0, step);
+    window.scrollBy(0, step * 15);
 
     rafId = requestAnimationFrame(tick);
   };
