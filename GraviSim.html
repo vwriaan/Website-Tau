@@ -2019,3 +2019,52 @@ document.getElementById("img-close-btn").addEventListener("click", () => {
     }, 2000);
   });
 </script>
+
+											<script>
+  (function lockActualViewportWidth() {
+    // 1. Inject high-specificity CSS after all Sakai stylesheets
+    const style = document.createElement('style');
+    style.id = 'hard-width-lock';
+    style.textContent = `
+      html, body, #content, .Mrphs-pageColumns, .Mrphs-container,
+      .portletBody, .itemclass, .section, .column, .indent, .mainList,
+      .item, .right-col, .textbox, .image-stripe-backgroundimg-E,
+      span.center, .container555, .fullwidthtext {
+        display: block !important;
+        width: 100% !important;
+        max-width: min(760px, calc(100vw - 32px)) !important;
+        min-width: 0 !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        box-sizing: border-box !important;
+        white-space: normal !important;
+        word-wrap: break-word !important;
+        overflow-wrap: break-word !important;
+      }
+
+      #content {
+        margin: 0 auto !important;
+        padding: 16px !important;
+      }
+    `;
+    document.body.appendChild(style);
+
+    // 2. Strip any inline width/margin styles added by doIndents()
+    function stripWideInlineStyles() {
+      document.querySelectorAll(
+        '#content, .portletBody, .indent, .mainList, .item, .right-col, .textbox, .container555, .fullwidthtext'
+      ).forEach((el) => {
+        el.style.setProperty('width', '100%', 'important');
+        el.style.setProperty('max-width', 'min(760px, calc(100vw - 32px))', 'important');
+        el.style.setProperty('min-width', '0', 'important');
+        el.style.setProperty('margin-left', '0', 'important');
+      });
+    }
+
+    stripWideInlineStyles();
+    window.addEventListener('load', stripWideInlineStyles);
+    window.addEventListener('resize', stripWideInlineStyles);
+  })();
+</script>
