@@ -2106,4 +2106,21 @@ document.getElementById("img-close-btn").addEventListener("click", () => {
   })();
 </script>
 
+<script>
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || e.metaKey) return;
+    // Don't forward while the fullscreen image modal is open
+    const fs = document.getElementById('img-fullscreen');
+    if (fs && fs.style.display === 'flex') return;
 
+    e.preventDefault();
+    window.parent.postMessage(
+      {
+        type: 'iframeWheel',
+        deltaY: e.deltaY,
+        deltaMode: e.deltaMode
+      },
+      '*'
+    );
+  }, { passive: false });
+</script>
