@@ -6,6 +6,34 @@
 <!doctype html>
 <html lang="en">
   <head>
+	  <script>
+(() => {
+  if (window.innerWidth > 768) return;
+
+  // 1. Hide custom & native scrollbars on mobile
+  const style = document.createElement('style');
+  style.textContent = `
+    #custom-scroll-track, #custom-scroll-thumb, .scrollbar {
+      display: none !important;
+    }
+    html, body {
+      overflow-y: auto !important;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+    html::-webkit-scrollbar, body::-webkit-scrollbar {
+      display: none !important;
+    }
+  `;
+  document.head.appendChild(style);
+
+  // 2. Block all desktop wheel/scroll scripts & programmatic scrollTo snapping on mobile
+  const block = (e) => e.stopImmediatePropagation();
+  window.addEventListener('wheel', block, true);
+  window.addEventListener('scroll', block, true);
+  window.scrollTo = () => {};
+})();
+</script>
 	  <link rel="icon" type="image/png" href="./favicon.png" />
 <link rel="apple-touch-icon" href="./favicon.png" />
       <style>
@@ -1021,5 +1049,32 @@ if (nextY > maxScroll) {
   });
 })();
 </script>
+<script>
+(() => {
+  if (window.innerWidth > 768) return;
 
+  // 1. Hide custom & native scrollbars on mobile
+  const style = document.createElement('style');
+  style.textContent = `
+    #custom-scroll-track, #custom-scroll-thumb, .scrollbar {
+      display: none !important;
+    }
+    html, body {
+      overflow-y: auto !important;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+    html::-webkit-scrollbar, body::-webkit-scrollbar {
+      display: none !important;
+    }
+  `;
+  document.head.appendChild(style);
+
+  // 2. Block all desktop wheel/scroll scripts & programmatic scrollTo snapping on mobile
+  const block = (e) => e.stopImmediatePropagation();
+  window.addEventListener('wheel', block, true);
+  window.addEventListener('scroll', block, true);
+  window.scrollTo = () => {};
+})();
+</script>
 
