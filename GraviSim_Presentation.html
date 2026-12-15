@@ -1115,4 +1115,140 @@ Date: 2026/07/13<br></i>
   setTimeout(syncHeightWithViewer, 600);
 })();
 </script>
+
+		<script>
+(() => {
+  if (window.self === window.top) return;
+
+  // 1. Re-enable clicks on the Viewer's #Iframe
+  try {
+    const parentFrame = window.parent.document.getElementById('Iframe');
+    if (parentFrame) {
+      parentFrame.style.setProperty('pointer-events', 'auto', 'important');
+    }
+  } catch (e) {}
+
+  // 2. Intercept mouse-wheel BEFORE the Project page's old scripts swallow it,
+  //    and forward it straight to the Viewer's smooth scroll handler
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    window.parent.dispatchEvent(new WheelEvent('wheel', {
+      deltaX: e.deltaX,
+      deltaY: e.deltaY,
+      deltaMode: e.deltaMode,
+      bubbles: true,
+      cancelable: true
+    }));
+  }, { passive: false, capture: true });
+
+  // 3. Disable the Project page's inner duplicate scrollbar & fixed-height clipping
+  const iframeOverride = document.createElement('style');
+  iframeOverride.textContent = `
+    html, body {
+      overflow: visible !important;
+      height: auto !important;
+      min-height: 0 !important;
+    }
+    #custom-scroll-track {
+      display: none !important;
+    }
+    center {
+      transform: none !important;
+    }
+  `;
+  document.head.appendChild(iframeOverride);
+
+  // 4. Report exact bottom height (+190 offset) to the Viewer's #Iframe
+  const syncHeightWithViewer = () => {
+    const center = document.querySelector('center');
+    if (center) center.style.transform = 'none';
+
+    let bottom = 0;
+    document.querySelectorAll('.abcde img, .abcde span, .abcde i, .abcde button').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.height > 0 && r.bottom > bottom) {
+        bottom = r.bottom + window.scrollY;
+      }
+    });
+
+    if (bottom > 0) {
+      window.parent.postMessage({
+        type: 'setIframeHeight',
+        height: Math.ceil(bottom) + 230
+      }, '*');
+    }
+  };
+
+  window.addEventListener('load', syncHeightWithViewer);
+  window.addEventListener('resize', syncHeightWithViewer);
+  if (document.fonts) document.fonts.ready.then(syncHeightWithViewer);
+  document.querySelectorAll('img').forEach((img) => {
+    if (!img.complete) img.addEventListener('load', syncHeightWithViewer);
+  });
+  new ResizeObserver(syncHeightWithViewer).observe(document.body);
+  setTimeout(syncHeightWithViewer, 100);
+  setTimeout(syncHeightWithViewer, 600);
+
+  // 5. Build a true viewport-centered Lightbox in the top Viewer window (no scroll jumping)
+  try {
+    const pDoc = window.parent.document;
+    let overlay = pDoc.getElementById('project-viewer-lightbox');
+
+    if (!overlay) {
+      overlay = pDoc.createElement('div');
+      overlay.id = 'project-viewer-lightbox';
+      overlay.style.cssText = `
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.88);
+        z-index: 2147483647;
+        justify-content: center;
+        align-items: center;
+        cursor: zoom-out;
+        padding: 24px;
+      `;
+
+      const lbImg = pDoc.createElement('img');
+      lbImg.id = 'project-viewer-lightbox-img';
+      lbImg.style.cssText = `
+        max-width: 90vw;
+        max-height: 90vh;
+        border-radius: 8px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+        object-fit: contain;
+      `;
+
+      overlay.appendChild(lbImg);
+      pDoc.body.appendChild(overlay);
+
+      overlay.addEventListener('click', () => {
+        overlay.style.display = 'none';
+        lbImg.src = '';
+      });
+
+      window.parent.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && overlay.style.display === 'flex') {
+          overlay.style.display = 'none';
+          lbImg.src = '';
+        }
+      });
+    }
+
+    // Override the Project page's old openLightbox / closeLightbox functions
+    window.openLightbox = (src) => {
+      const lbImg = pDoc.getElementById('project-viewer-lightbox-img');
+      if (lbImg) lbImg.src = src;
+      overlay.style.display = 'flex';
+    };
+
+    window.closeLightbox = () => {
+      overlay.style.display = 'none';
+    };
+  } catch (e) {}
+})();
+</script>
         
