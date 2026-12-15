@@ -1093,52 +1093,117 @@ Date: 2026/07/13<br></i>
 
 <script>
 (() => {
-  if (window.self === window.top) return;
+  const EASE = 0.14;
+  const STOP_OFFSET_PX = 15; // Treat (100% - 15px) as the bottom
+  const REBOUND_STEPS = 100; // 100 steps of 1px
 
-  const pWin = window.parent;
-  const TRIGGER_RATIO = 1; // Bounce back at 99%
-  const REBOUND_STEPS = 15;  // 100 steps of 1px
-
-  let stepsLeft = 0;
+  // Ensure the page itself can scroll cleanly
+  const style = document.createElement('style');
+  style.textContent = `
+    html, body {
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      height: auto !important;
+      min-height: 100vh !important;
+    }
+  `;
+  document.head.appendChild(style);
 
   const getMaxScroll = () => {
-    const iframe = pWin.document.getElementById('Iframe');
-    const bottom = iframe
-      ? (iframe.getBoundingClientRect().bottom + pWin.scrollY)
-      : pWin.document.documentElement.scrollHeight;
-    return Math.max(0, Math.ceil(bottom - pWin.innerHeight));
+    let bottom = 0;
+    document.querySelectorAll('.abcde img, .abcde span, .abcde i, .abcde button').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.height > 0 && r.bottom > bottom) {
+        bottom = r.bottom + window.scrollY;
+      }
+    });
+    const fullHeight = bottom > 0 ? Math.ceil(bottom) + 40 : document.documentElement.scrollHeight;
+    return Math.max(0, fullHeight - window.innerHeight - STOP_OFFSET_PX);
   };
 
-  // Single 1ms heartbeat loop — checks position & steps back 1px every 1ms
-  setInterval(() => {
-    const maxScroll = getMaxScroll();
-    if (maxScroll <= 150) return;
+  let targetY = window.scrollY;
+  let currentY = window.scrollY;
+  let rafId = null;
+  let reboundTimer = null;
 
-    const y = pWin.scrollY;
-    const triggerY = maxScroll * TRIGGER_RATIO;
+  const startRebound = () => {
+    if (reboundTimer) return;
 
-    // 1. If we crossed 99% and aren't currently rebounding, queue 100px of bounce-back
-    if (stepsLeft === 0 && y >= triggerY) {
-      stepsLeft = REBOUND_STEPS;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
     }
 
-    // 2. Execute 1px step up per 1ms tick until stepsLeft reaches 0
-    if (stepsLeft > 0) {
-      if (y <= 0) {
-        stepsLeft = 0;
+    let stepsLeft = REBOUND_STEPS;
+    let pos = window.scrollY;
+
+    reboundTimer = setInterval(() => {
+      if (stepsLeft <= 0 || pos <= 0) {
+        clearInterval(reboundTimer);
+        reboundTimer = null;
+        targetY = currentY = pos;
         return;
       }
 
-      // Feed -1px into p.html's own wheel handler so targetY & scrollbar stay 100% synced
-      pWin.dispatchEvent(new WheelEvent('wheel', {
-        deltaY: -1.5,
-        deltaMode: 0,
-        bubbles: true,
-        cancelable: true
-      }));
-
+      pos = Math.max(0, pos - 1);
+      targetY = currentY = pos;
+      window.scrollTo(0, pos);
       stepsLeft--;
+    }, 1);
+  };
+
+  const tick = () => {
+    const maxScroll = getMaxScroll();
+    targetY = Math.min(Math.max(0, targetY), maxScroll);
+
+    const diff = targetY - currentY;
+    if (Math.abs(diff) < 0.5) {
+      currentY = targetY;
+      window.scrollTo(0, Math.round(currentY));
+      rafId = null;
+
+      if (Math.round(currentY) >= maxScroll && maxScroll > REBOUND_STEPS) {
+        startRebound();
+      }
+      return;
     }
-  }, 1);
+
+    currentY += diff * EASE;
+    window.scrollTo(0, Math.round(currentY));
+
+    if (Math.round(currentY) >= maxScroll && maxScroll > REBOUND_STEPS) {
+      rafId = null;
+      startRebound();
+      return;
+    }
+
+    rafId = requestAnimationFrame(tick);
+  };
+
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    if (reboundTimer) {
+      if (e.deltaY < 0) {
+        clearInterval(reboundTimer);
+        reboundTimer = null;
+        targetY = currentY = window.scrollY;
+      } else {
+        return; // Block leftover downward wheel inertia during rebound
+      }
+    }
+
+    let delta = e.deltaY;
+    if (e.deltaMode === 1) delta *= 32;
+    else if (e.deltaMode === 2) delta *= window.innerHeight;
+
+    const maxScroll = getMaxScroll();
+    if (!rafId) targetY = currentY = window.scrollY;
+
+    targetY = Math.min(Math.max(0, targetY + delta), maxScroll);
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }, { passive: false, capture: true });
 })();
 </script>
