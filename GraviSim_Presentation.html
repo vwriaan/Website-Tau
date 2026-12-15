@@ -747,44 +747,26 @@ Date: 2026/07/13<br></i>
 </span>
 
 <script>
-  const isMobile = window.matchMedia('(pointer: coarse) or (max-width: 768px)').matches;
-  let savedThumbTop = 0;
-
   function openLightbox(src) {
-    if (!isMobile) {
-      const track = document.getElementById('custom-scroll-track');
-      const thumb = document.getElementById('custom-scroll-thumb');
-
-      if (track && thumb) {
-        // Save current thumb offset from translateY(...)
-        savedThumbTop = parseFloat(thumb.style.transform.replace(/[^\d.-]/g, '')) || 0;
-
-        // Jump to top
-        const rect = track.getBoundingClientRect();
-        track.dispatchEvent(new MouseEvent('mousedown', { clientY: rect.top, bubbles: true }));
+    if (window.self !== window.top) {
+      // Ask the parent Viewer page to open the centered viewport lightbox
+      window.parent.postMessage({ type: 'openLightbox', src }, '*');
+    } else {
+      // Fallback if the Project page is ever opened standalone
+      const box = document.getElementById('lightbox');
+      const img = document.getElementById('lightbox-img');
+      if (box && img) {
+        img.src = src;
+        box.style.display = 'flex';
+        box.style.justifyContent = 'center';
+        box.style.alignItems = 'center';
       }
-
-      document.getElementById('lightbox-img').src = src;
-      document.getElementById('lightbox').style.display = 'flex';
     }
   }
 
   function closeLightbox() {
-    document.getElementById('lightbox').style.display = 'none';
-
-    if (!isMobile && savedThumbTop > 0) {
-      const track = document.getElementById('custom-scroll-track');
-      const thumb = document.getElementById('custom-scroll-thumb');
-
-      if (track && thumb) {
-        const rect = track.getBoundingClientRect();
-        // Convert saved thumb position back to the track's clickRatio
-        const scrollableTrack = track.clientHeight - thumb.clientHeight;
-        const clickY = rect.top + (savedThumbTop / scrollableTrack) * rect.height;
-
-        track.dispatchEvent(new MouseEvent('mousedown', { clientY: clickY, bubbles: true }));
-      }
-    }
+    const box = document.getElementById('lightbox');
+    if (box) box.style.display = 'none';
   }
 </script>
                           
