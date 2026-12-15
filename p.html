@@ -823,68 +823,7 @@ function contact() {
 }, 1);
 	</script>
   </div>
-<script>
-    const scrollbar = document.getElementById('scrollbarThumb');
-    let isDragging = false;
-    let startY;
-    let startScrollTop;
 
-    // 1. Update the thumb position whenever the page scrolls (whether by mousewheel or dragging)
-    window.addEventListener('scroll', () => {
-        const scrollTop = document.documentElement.scrollTop || window.scrollY;
-        const scrollHeight = document.documentElement.scrollHeight;
-        const clientHeight = document.documentElement.clientHeight;
-        const scrollableHeight = scrollHeight - clientHeight;
-
-        if (scrollableHeight > 0) {
-            const scrollPercent = (scrollTop / scrollableHeight) * 97;
-            scrollbar.style.marginTop = scrollPercent + "vh";
-        }
-    });
-
-    // 2. Start dragging when the user clicks the scrollbar thumb
-    scrollbar.addEventListener('mousedown', (e) => {
-        isDragging = true;
-        startY = e.clientY; 
-        startScrollTop = document.documentElement.scrollTop || window.scrollY; 
-        
-        // Prevent text highlighting while dragging
-        document.body.style.userSelect = 'none'; 
-        
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
-    });
-
-    // 3. Move the page as the user drags their mouse
-    function onMouseMove(e) {
-        if (!isDragging) return;
-        
-        // How far the mouse moved in pixels
-        const deltaY = e.clientY - startY;
-        
-        const scrollHeight = document.documentElement.scrollHeight;
-        const clientHeight = document.documentElement.clientHeight;
-        const scrollablePageHeight = scrollHeight - clientHeight;
-        
-        // Calculate the height of 97vh in actual pixels
-        const trackHeightInPixels = (97 / 100) * window.innerHeight;
-        
-        // Figure out the ratio between the page height and your custom track height
-        const scrollRatio = scrollablePageHeight / trackHeightInPixels;
-        
-        // Move the actual page. This will automatically trigger the 'scroll' event listener above, 
-        // which will move the thumb perfectly in sync.
-        window.scrollTo(0, startScrollTop + (deltaY * scrollRatio));
-    }
-
-    // 4. Stop dragging when the mouse is released
-    function onMouseUp() {
-        isDragging = false;
-        document.body.style.userSelect = ''; // Re-enable text highlighting
-        document.removeEventListener('mousemove', onMouseMove);
-        document.removeEventListener('mouseup', onMouseUp);
-    }
-</script>
 	<style>
 		@media screen and (max-width: 750px) {
           iframe {
@@ -896,60 +835,7 @@ function contact() {
 </html>
 
 
-<script>
-(() => {
-  const EASE = 0.12; // lower = floatier (0.08 - 0.25)
 
-  // Make wheel events over the iframe hit THIS page instead of the iframe
-  const style = document.createElement('style');
-  style.textContent = '#Iframe { pointer-events: auto !important; }';
-  document.head.appendChild(style);
-
-  let targetY = window.scrollY;
-  let currentY = window.scrollY;
-  let rafId = null;
-
-  const tick = () => {
-    const diff = targetY - currentY;
-
-    if (Math.abs(diff) < 0.5) {
-      currentY = targetY;
-      window.scrollTo(0, Math.round(currentY));
-      rafId = null;
-      return;
-    }
-
-    currentY += diff * EASE;
-    const y = Math.round(currentY);
-    window.scrollTo(0, y);
-
-    // Browser clamped us (top/bottom of page): stop and resync
-    if (Math.abs(window.scrollY - y) > 1) {
-      targetY = currentY = window.scrollY;
-      rafId = null;
-      return;
-    }
-
-    rafId = requestAnimationFrame(tick);
-  };
-
-  window.addEventListener('wheel', (e) => {
-    if (e.ctrlKey) return;                                // pinch-zoom
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;  // horizontal scroll
-    e.preventDefault();
-
-    let delta = e.deltaY;
-    if (e.deltaMode === 1) delta *= 32;                   // lines (Firefox)
-    else if (e.deltaMode === 2) delta *= window.innerHeight; // pages
-
-    // If not mid-animation, resync (covers scrollbar drag, keyboard, nav buttons)
-    if (!rafId) targetY = currentY = window.scrollY;
-
-    targetY = Math.max(0, targetY + delta);
-    if (!rafId) rafId = requestAnimationFrame(tick);
-  }, { passive: false });
-})();
-</script>
 <link rel="icon" type="image/png" href="./favicon.png" />
 <link rel="apple-touch-icon" href="./favicon.png" />
 
