@@ -1217,3 +1217,87 @@ Date: 2026/07/13<br></i>
   syncThumb(getTrueMaxScroll());
 })();
 </script>
+
+
+		<script>
+(() => {
+  const isInIframe = window.self !== window.top;
+  if (!isInIframe) return;
+
+  const REBOUND_PX = 100; // Total distance to scroll back (100px)
+  const STEP_PX = 1;      // 1px per loop step
+  const STEP_MS = 4;      // 4ms per step (~0.4s smooth scrollback)
+
+  let isRebounding = false;
+  let wasAtBottom = false;
+  let reboundTimer = null;
+
+  const getViewerScrollInfo = () => {
+    const pWin = window.parent;
+    const iframe = pWin.document.getElementById('Iframe');
+    const bottom = iframe
+      ? (iframe.getBoundingClientRect().bottom + pWin.scrollY)
+      : pWin.document.documentElement.scrollHeight;
+
+    const maxScroll = Math.max(0, Math.ceil(bottom - pWin.innerHeight));
+    return { pWin, scrollY: pWin.scrollY, maxScroll };
+  };
+
+  const smoothScrollBack = () => {
+    if (isRebounding) return;
+    isRebounding = true;
+
+    let stepsRemaining = REBOUND_PX;
+
+    reboundTimer = setInterval(() => {
+      const { pWin, scrollY } = getViewerScrollInfo();
+
+      if (stepsRemaining <= 0 || scrollY <= 0) {
+        clearInterval(reboundTimer);
+        reboundTimer = null;
+        isRebounding = false;
+        return;
+      }
+
+      // Send a -1px wheel step to p.html so its smooth scroll and thumb stay in sync
+      pWin.dispatchEvent(new WheelEvent('wheel', {
+        deltaY: -STEP_PX,
+        deltaMode: 0,
+        bubbles: true,
+        cancelable: true
+      }));
+
+      stepsRemaining -= STEP_PX;
+    }, STEP_MS);
+  };
+
+  const checkEndReached = () => {
+    if (isRebounding) return;
+
+    const { scrollY, maxScroll } = getViewerScrollInfo();
+    if (maxScroll <= REBOUND_PX) return;
+
+    const atBottom = scrollY >= maxScroll - 2;
+
+    // Trigger once right when the user reaches the end
+    if (atBottom && !wasAtBottom) {
+      wasAtBottom = true;
+      setTimeout(smoothScrollBack, 80);
+    } else if (scrollY < maxScroll - REBOUND_PX - 10) {
+      // Reset trigger once user scrolls higher up the page again
+      wasAtBottom = false;
+    }
+  };
+
+  // Cancel rebound immediately if user starts scrolling up manually
+  window.addEventListener('wheel', (e) => {
+    if (isRebounding && e.deltaY < 0) {
+      clearInterval(reboundTimer);
+      reboundTimer = null;
+      isRebounding = false;
+    }
+  }, { passive: true, capture: true });
+
+  window.parent.addEventListener('scroll', checkEndReached, { passive: true });
+})();
+</script>
