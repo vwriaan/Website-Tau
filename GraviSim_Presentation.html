@@ -1301,4 +1301,165 @@ Date: 2026/07/13<br></i>
   window.addEventListener('load', disableImageLightbox);
 })();
 </script>
+<script>
+(() => {
+  const EASE = 0.14;
+  const OVERSHOOT_MAX = 200; // Max pixels allowed past the end
+  const STEP_PX = 1;         // Scroll back 1px per tick
+  const STEP_MS = 4;         // Speed of each 1px step (4ms * 200 = ~0.8s smooth glide)
 
+  const style = document.createElement('style');
+  style.textContent = `
+    #Iframe { pointer-events: auto !important; }
+    #Iframe:not([src]) { display: none !important; }
+    .scrollbar { display: none !important; }
+  `;
+  document.head.appendChild(style);
+
+  const getTrueMaxScroll = () => {
+    const iframe = document.getElementById('Iframe');
+    const img = document.querySelector('#about img');
+    const target = (iframe && iframe.getAttribute('src')) ? iframe : (img || document.getElementById('about'));
+    if (target) {
+      const bottom = target.getBoundingClientRect().bottom + window.scrollY;
+      return Math.max(0, Math.ceil(bottom - window.innerHeight));
+    }
+    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  };
+
+  const syncThumb = (maxScroll) => {
+    const track = document.getElementById('custom-scroll-track');
+    const thumb = document.getElementById('custom-scroll-thumb');
+    if (!track || !thumb) return;
+
+    if (maxScroll <= 1) {
+      track.style.setProperty('display', 'none', 'important');
+      return;
+    }
+    track.style.setProperty('display', 'block', 'important');
+    const trackHeight = track.getBoundingClientRect().height;
+    const thumbHeight = thumb.getBoundingClientRect().height || 50;
+    const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+    thumb.style.setProperty('transform', `translateY(${ratio * (trackHeight - thumbHeight)}px)`, 'important');
+  };
+
+  let targetY = window.scrollY;
+  let currentY = window.scrollY;
+  let rafId = null;
+  let returnTimer = null;
+  let wheelIdleTimer = null;
+
+  const stopReturnLoop = () => {
+    if (returnTimer) {
+      clearInterval(returnTimer);
+      returnTimer = null;
+    }
+  };
+
+  // Smoothly step back 1px at a time in a loop until back at maxScroll
+  const start1PxReturnLoop = () => {
+    stopReturnLoop();
+    const maxScroll = getTrueMaxScroll();
+    if (window.scrollY <= maxScroll) return;
+
+    returnTimer = setInterval(() => {
+      const bound = getTrueMaxScroll();
+      const y = window.scrollY;
+
+      if (y <= bound) {
+        window.scrollTo(0, bound);
+        targetY = currentY = bound;
+        syncThumb(bound);
+        stopReturnLoop();
+        return;
+      }
+
+      const next = Math.max(bound, y - STEP_PX);
+      window.scrollTo(0, next);
+      targetY = currentY = next;
+      syncThumb(bound);
+    }, STEP_MS);
+  };
+
+  const tick = () => {
+    const maxScroll = getTrueMaxScroll();
+    const hardLimit = maxScroll + OVERSHOOT_MAX;
+    targetY = Math.min(Math.max(0, targetY), hardLimit);
+
+    const diff = targetY - currentY;
+    if (Math.abs(diff) < 0.5) {
+      currentY = targetY;
+      window.scrollTo(0, Math.round(currentY));
+      syncThumb(maxScroll);
+      rafId = null;
+
+      // Once wheel glide settles past maxScroll, run the 1px return loop
+      if (currentY > maxScroll) {
+        start1PxReturnLoop();
+      }
+      return;
+    }
+
+    currentY += diff * EASE;
+    window.scrollTo(0, Math.round(currentY));
+    syncThumb(maxScroll);
+    rafId = requestAnimationFrame(tick);
+  };
+
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    // Cancel any active return loop while user is actively scrolling
+    stopReturnLoop();
+    clearTimeout(wheelIdleTimer);
+
+    let delta = e.deltaY;
+    if (e.deltaMode === 1) delta *= 32;
+    else if (e.deltaMode === 2) delta *= window.innerHeight;
+
+    const maxScroll = getTrueMaxScroll();
+    if (!rafId) targetY = currentY = window.scrollY;
+
+    // Add resistance once past maxScroll so it stretches up to +200px
+    if (targetY >= maxScroll && delta > 0) {
+      targetY = Math.min(maxScroll + OVERSHOOT_MAX, targetY + delta * 0.35);
+    } else {
+      targetY = Math.max(0, targetY + delta);
+    }
+
+    // Fallback: if user stops wheeling while overscrolled, start the 1px loop after 120ms
+    wheelIdleTimer = setTimeout(() => {
+      if (!rafId && window.scrollY > getTrueMaxScroll()) {
+        start1PxReturnLoop();
+      }
+    }, 120);
+
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }, { passive: false, capture: true });
+
+  // Sync thumb during manual scrollbar drag without interrupting the 1px return loop
+  window.addEventListener('scroll', () => {
+    if (rafId || returnTimer) return;
+    const maxScroll = getTrueMaxScroll();
+    if (window.scrollY > maxScroll) {
+      start1PxReturnLoop();
+    } else {
+      syncThumb(maxScroll);
+    }
+  }, { passive: true });
+
+  window.addEventListener('resize', () => syncThumb(getTrueMaxScroll()));
+  window.addEventListener('load', () => syncThumb(getTrueMaxScroll()));
+  window.addEventListener('message', (e) => {
+    if (e.data?.type === 'setIframeHeight' && typeof e.data.height === 'number') {
+      const iframe = document.getElementById('Iframe');
+      if (iframe) iframe.style.height = Math.max(0, e.data.height - 190) + 'px';
+      syncThumb(getTrueMaxScroll());
+    }
+  });
+
+  syncThumb(getTrueMaxScroll());
+})();
+</script>
