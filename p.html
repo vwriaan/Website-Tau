@@ -952,3 +952,105 @@ function contact() {
 </script>
 <link rel="icon" type="image/png" href="./favicon.png" />
 <link rel="apple-touch-icon" href="./favicon.png" />
+
+<script>
+(() => {
+  const EASE = 0.12;
+
+  // 1. Hide empty #Iframe if no src was loaded, and prevent wheel trapping
+  const fixStyle = document.createElement('style');
+  fixStyle.textContent = `
+    #Iframe { pointer-events: none !important; }
+    #Iframe:not([src]) { display: none !important; }
+    .scrollbar { display: none !important; }
+  `;
+  document.head.appendChild(fixStyle);
+
+  // 2. Find the actual bottom of the visible 9:16 image/iframe (ignoring negative-margin ghost height)
+  const getTrueMaxScroll = () => {
+    const iframe = document.getElementById('Iframe');
+    const img = document.querySelector('#about img');
+    const target = (iframe && iframe.getAttribute('src')) ? iframe : (img || document.getElementById('about'));
+
+    if (target) {
+      const bottom = target.getBoundingClientRect().bottom + window.scrollY;
+      return Math.max(0, Math.ceil(bottom - window.innerHeight));
+    }
+    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  };
+
+  // 3. Clamp scroll position and sync the custom blue scrollbar thumb
+  const clampAndSync = () => {
+    const maxScroll = getTrueMaxScroll();
+
+    if (window.scrollY > maxScroll) {
+      window.scrollTo(0, maxScroll);
+    }
+
+    const track = document.getElementById('custom-scroll-track');
+    const thumb = document.getElementById('custom-scroll-thumb');
+    if (!track || !thumb) return;
+
+    if (maxScroll <= 1) {
+      track.style.setProperty('display', 'none', 'important');
+      return;
+    }
+
+    track.style.setProperty('display', 'block', 'important');
+    const trackHeight = track.getBoundingClientRect().height;
+    const thumbHeight = thumb.getBoundingClientRect().height || 50;
+    const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+    thumb.style.setProperty('transform', `translateY(${ratio * (trackHeight - thumbHeight)}px)`, 'important');
+  };
+
+  // 4. Smooth wheel scroll strictly clamped to the bottom of the 9:16 image
+  let targetY = window.scrollY;
+  let currentY = window.scrollY;
+  let rafId = null;
+
+  const tick = () => {
+    const maxScroll = getTrueMaxScroll();
+    targetY = Math.min(Math.max(0, targetY), maxScroll);
+    const diff = targetY - currentY;
+
+    if (Math.abs(diff) < 0.5) {
+      currentY = targetY;
+      window.scrollTo(0, Math.round(currentY));
+      clampAndSync();
+      rafId = null;
+      return;
+    }
+
+    currentY += diff * EASE;
+    window.scrollTo(0, Math.round(currentY));
+    clampAndSync();
+    rafId = requestAnimationFrame(tick);
+  };
+
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+
+    let delta = e.deltaY;
+    if (e.deltaMode === 1) delta *= 32;
+    else if (e.deltaMode === 2) delta *= window.innerHeight;
+
+    if (!rafId) targetY = currentY = window.scrollY;
+    targetY = Math.min(Math.max(0, targetY + delta), getTrueMaxScroll());
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }, { passive: false });
+
+  // Re-sync whenever image/iframe loads, resizes, or scrolls via drag
+  window.addEventListener('scroll', clampAndSync, { passive: true });
+  window.addEventListener('resize', clampAndSync);
+  window.addEventListener('load', clampAndSync);
+  window.addEventListener('message', (e) => {
+    if (e.data?.type === 'setIframeHeight') setTimeout(clampAndSync, 50);
+  });
+
+  const targetEl = document.getElementById('Iframe') || document.querySelector('#about img');
+  if (targetEl) new ResizeObserver(clampAndSync).observe(targetEl);
+
+  clampAndSync();
+})();
+</script>
