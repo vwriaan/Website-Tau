@@ -1063,5 +1063,61 @@ Date: 2026/07/13<br></i>
 </script>
         
         
-        
+        <script>
+(() => {
+  const isInIframe = window.self !== window.top;
+  if (!isInIframe) return;
+
+  // 1. When inside the Viewer iframe, disable the inner duplicate scrollbar & fixed-height clipping
+  const iframeOverride = document.createElement('style');
+  iframeOverride.textContent = `
+    html, body {
+      overflow: visible !important;
+      height: auto !important;
+      min-height: 0 !important;
+    }
+    #custom-scroll-track {
+      display: none !important;
+    }
+    center {
+      transform: none !important;
+    }
+  `;
+  document.head.appendChild(iframeOverride);
+
+  // 2. Measure the true bottom of your project content (down to Fig. 1.6)
+  //    and tell the Viewer's #Iframe the exact height (+190 to offset the Viewer's -190 subtraction)
+  const syncHeightWithViewer = () => {
+    const center = document.querySelector('center');
+    if (center) center.style.transform = 'none';
+
+    let bottom = 0;
+    document.querySelectorAll('.abcde img, .abcde span, .abcde i, .abcde button').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.height > 0 && r.bottom > bottom) {
+        bottom = r.bottom + window.scrollY;
+      }
+    });
+
+    if (bottom > 0) {
+      window.parent.postMessage({
+        type: 'setIframeHeight',
+        height: Math.ceil(bottom) + 230 // +190 cancels Viewer's -190, +40 clean bottom padding
+      }, '*');
+    }
+  };
+
+  window.addEventListener('load', syncHeightWithViewer);
+  window.addEventListener('resize', syncHeightWithViewer);
+  if (document.fonts) document.fonts.ready.then(syncHeightWithViewer);
+
+  document.querySelectorAll('img').forEach((img) => {
+    if (!img.complete) img.addEventListener('load', syncHeightWithViewer);
+  });
+
+  new ResizeObserver(syncHeightWithViewer).observe(document.body);
+  setTimeout(syncHeightWithViewer, 100);
+  setTimeout(syncHeightWithViewer, 600);
+})();
+</script>
         
