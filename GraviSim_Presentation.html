@@ -1219,85 +1219,71 @@ Date: 2026/07/13<br></i>
 </script>
 
 
-		<script>
+<script>
 (() => {
   const isInIframe = window.self !== window.top;
   if (!isInIframe) return;
 
-  const REBOUND_PX = 100; // Total distance to scroll back (100px)
+  const REBOUND_PX = 100; // Total pixels to scroll back
   const STEP_PX = 1;      // 1px per loop step
-  const STEP_MS = 4;      // 4ms per step (~0.4s smooth scrollback)
+  const STEP_MS = 4;      // 4ms per step (~0.4s glide)
 
   let isRebounding = false;
   let wasAtBottom = false;
   let reboundTimer = null;
-
-  const getViewerScrollInfo = () => {
-    const pWin = window.parent;
-    const iframe = pWin.document.getElementById('Iframe');
-    const bottom = iframe
-      ? (iframe.getBoundingClientRect().bottom + pWin.scrollY)
-      : pWin.document.documentElement.scrollHeight;
-
-    const maxScroll = Math.max(0, Math.ceil(bottom - pWin.innerHeight));
-    return { pWin, scrollY: pWin.scrollY, maxScroll };
-  };
+  let settleTimer = null;
 
   const smoothScrollBack = () => {
     if (isRebounding) return;
     isRebounding = true;
 
-    let stepsRemaining = REBOUND_PX;
+    const pWin = window.parent;
+    let stepsLeft = REBOUND_PX;
 
     reboundTimer = setInterval(() => {
-      const { pWin, scrollY } = getViewerScrollInfo();
-
-      if (stepsRemaining <= 0 || scrollY <= 0) {
+      if (stepsLeft <= 0 || pWin.scrollY <= 0) {
         clearInterval(reboundTimer);
         reboundTimer = null;
         isRebounding = false;
         return;
       }
 
-      // Send a -1px wheel step to p.html so its smooth scroll and thumb stay in sync
-      pWin.dispatchEvent(new WheelEvent('wheel', {
-        deltaY: -STEP_PX,
-        deltaMode: 0,
-        bubbles: true,
-        cancelable: true
-      }));
-
-      stepsRemaining -= STEP_PX;
+      // Move 1px up directly & fire scroll event so p.html's blue thumb updates
+      pWin.scrollTo(0, Math.max(0, pWin.scrollY - STEP_PX));
+      pWin.dispatchEvent(new Event('scroll'));
+      stepsLeft -= STEP_PX;
     }, STEP_MS);
   };
 
-  const checkEndReached = () => {
-    if (isRebounding) return;
-
-    const { scrollY, maxScroll } = getViewerScrollInfo();
-    if (maxScroll <= REBOUND_PX) return;
-
-    const atBottom = scrollY >= maxScroll - 2;
-
-    // Trigger once right when the user reaches the end
-    if (atBottom && !wasAtBottom) {
-      wasAtBottom = true;
-      setTimeout(smoothScrollBack, 80);
-    } else if (scrollY < maxScroll - REBOUND_PX - 10) {
-      // Reset trigger once user scrolls higher up the page again
-      wasAtBottom = false;
-    }
-  };
-
-  // Cancel rebound immediately if user starts scrolling up manually
+  // Detect when user scrolls down and hits the bottom (scrollY stops advancing)
   window.addEventListener('wheel', (e) => {
-    if (isRebounding && e.deltaY < 0) {
-      clearInterval(reboundTimer);
-      reboundTimer = null;
-      isRebounding = false;
-    }
-  }, { passive: true, capture: true });
+    const pWin = window.parent;
 
-  window.parent.addEventListener('scroll', checkEndReached, { passive: true });
+    // Cancel rebound if user scrolls back up manually
+    if (e.deltaY < 0) {
+      if (isRebounding) {
+        clearInterval(reboundTimer);
+        reboundTimer = null;
+        isRebounding = false;
+      }
+      wasAtBottom = false;
+      return;
+    }
+
+    if (e.deltaY <= 0 || isRebounding) return;
+
+    const yBefore = pWin.scrollY;
+    clearTimeout(settleTimer);
+
+    // Wait 140ms for p.html's smooth scroll ease to finish, then check if stuck at bottom
+    settleTimer = setTimeout(() => {
+      const yAfter = pWin.scrollY;
+      // If user scrolled down from >200px and scrollY stopped moving (hit bottom)
+      if (yAfter > 200 && Math.abs(yAfter - yBefore) < 2 && !wasAtBottom) {
+        wasAtBottom = true;
+        smoothScrollBack();
+      }
+    }, 140);
+  }, { passive: true, capture: true });
 })();
 </script>
