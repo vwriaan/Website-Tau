@@ -2,15 +2,24 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Downloading…</title>
+  <title>Redirecting…</title>
   <script>
     (function () {
       var raw = window.location.search.slice(1);
 
+      function showStatus(msg) {
+        document.title = msg;
+        if (document.body) {
+          document.getElementById('status').textContent = msg;
+        } else {
+          window.addEventListener('DOMContentLoaded', function () {
+            document.getElementById('status').textContent = msg;
+          });
+        }
+      }
+
       if (!raw) {
-        window.addEventListener('DOMContentLoaded', function () {
-          document.body.textContent = "Usage: /goto?https://example.com or /goto?site=https://example.com";
-        });
+        showStatus("Usage: /goto?https://example.com or /goto?site=https://example.com");
         return;
       }
 
@@ -40,15 +49,15 @@
       }
 
       if (!/^https?:\/\//i.test(target)) {
-        window.addEventListener('DOMContentLoaded', function () {
-          document.body.textContent = "Invalid or missing URL after /goto?";
-        });
+        showStatus("Invalid or missing URL after /goto?");
         return;
       }
 
       if (isDownload) {
+        showStatus("Starting download…");
+
         window.addEventListener('DOMContentLoaded', function () {
-          // 1. Create a hidden download link (does NOT cancel when navigating back)
+          // 1. Hidden download link
           var a = document.createElement('a');
           a.href = target;
           a.setAttribute('download', '');
@@ -56,13 +65,13 @@
           document.body.appendChild(a);
           a.click();
 
-          // 2. Also load in a hidden iframe as a fallback for cross-origin files
+          // 2. Hidden iframe fallback for cross-origin files
           var iframe = document.createElement('iframe');
           iframe.src = target;
           iframe.style.display = 'none';
           document.body.appendChild(iframe);
 
-          // 3. Wait 1.5s so the browser registers the download request, then return
+          // 3. Return to the original page after download starts
           if (backUrl && /^https?:\/\//i.test(backUrl)) {
             setTimeout(function () {
               try {
@@ -74,6 +83,8 @@
           }
         });
       } else {
+        showStatus("Redirecting…");
+
         try {
           parent.location.href = target;
         } catch (e) {
@@ -84,7 +95,7 @@
   </script>
 </head>
 <body style="font-family: sans-serif">
-  <p>Starting download…</p>
+  <p id="status"></p>
   <noscript>JavaScript is required for this redirect to work.</noscript>
 </body>
 </html>
