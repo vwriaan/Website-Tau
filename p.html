@@ -859,9 +859,9 @@ function contact() {
     const target = (iframe && iframe.getAttribute('src')) ? iframe : (img || document.getElementById('about'));
     if (target) {
       const bottom = target.getBoundingClientRect().bottom + window.scrollY;
-      return Math.max(0, Math.ceil(bottom - window.innerHeight) - 15);
+      return Math.max(0, Math.ceil(bottom - window.innerHeight));
     }
-    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight - 15);
+    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   };
 
   // 3. Clamp scroll position and sync the custom blue scrollbar thumb
