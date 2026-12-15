@@ -3,6 +3,21 @@
 <!DOCTYPE html>
 <html lang="en-US" prefix="og: https://ogp.me/ns#">
 <head>
+	<style>
+@media screen and (max-width: 768px) {
+  /* Reset the giant 37px parent line box so wrapped lines don't inherit huge gaps */
+  .abcde {
+    line-height: 1.25 !important;
+  }
+
+  /* Make the Fig. 1.x captions wrap tightly with normal 15px line spacing */
+  .abcde img + span {
+    display: inline-block !important;
+    line-height: 1.4 !important;
+    margin-top: 6px !important;
+  }
+}
+</style>
 	<script>
 (() => {
   if (window.self === window.top) {
