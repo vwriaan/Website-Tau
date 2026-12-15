@@ -1233,11 +1233,12 @@ Date: 2026/07/13<br></i>
   let reboundTimer = null;
   let settleTimer = null;
 
+  const pWin = window.parent;
+
   const smoothScrollBack = () => {
     if (isRebounding) return;
     isRebounding = true;
 
-    const pWin = window.parent;
     let stepsLeft = REBOUND_PX;
 
     reboundTimer = setInterval(() => {
@@ -1248,18 +1249,13 @@ Date: 2026/07/13<br></i>
         return;
       }
 
-      // Move 1px up directly & fire scroll event so p.html's blue thumb updates
       pWin.scrollTo(0, Math.max(0, pWin.scrollY - STEP_PX));
       pWin.dispatchEvent(new Event('scroll'));
       stepsLeft -= STEP_PX;
     }, STEP_MS);
   };
 
-  // Detect when user scrolls down and hits the bottom (scrollY stops advancing)
-  window.addEventListener('wheel', (e) => {
-    const pWin = window.parent;
-
-    // Cancel rebound if user scrolls back up manually
+  const onWheel = (e) => {
     if (e.deltaY < 0) {
       if (isRebounding) {
         clearInterval(reboundTimer);
@@ -1275,15 +1271,18 @@ Date: 2026/07/13<br></i>
     const yBefore = pWin.scrollY;
     clearTimeout(settleTimer);
 
-    // Wait 140ms for p.html's smooth scroll ease to finish, then check if stuck at bottom
+    // Wait 180ms for p.html's smooth scroll ease to finish, then check if at bottom
     settleTimer = setTimeout(() => {
       const yAfter = pWin.scrollY;
-      // If user scrolled down from >200px and scrollY stopped moving (hit bottom)
-      if (yAfter > 200 && Math.abs(yAfter - yBefore) < 2 && !wasAtBottom) {
+      if (yAfter > 150 && Math.abs(yAfter - yBefore) < 2 && !wasAtBottom) {
         wasAtBottom = true;
         smoothScrollBack();
       }
-    }, 140);
-  }, { passive: true, capture: true });
+    }, 180);
+  };
+
+  // Listen on BOTH the iframe window and parent window so stopImmediatePropagation cannot block it
+  window.addEventListener('wheel', onWheel, { passive: true, capture: true });
+  pWin.addEventListener('wheel', onWheel, { passive: true, capture: true });
 })();
 </script>
