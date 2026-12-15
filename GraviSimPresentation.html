@@ -14,9 +14,32 @@
     }
 	
 	function goto(site) {
-	
-	window.location.href = ("https://riaanvanwyk.vercel.app/goto.html?" + site);
-	}
+  const form = document.createElement('form');
+  form.method = 'GET';
+  form.action = 'https://riaanvanwyk.vercel.app/goto.html';
+  form.target = '_self';
+
+  // Passes ?<site> via URL search string
+  form.action += '?' + site;
+
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
+}
+
+		function Download(site) {
+  const form = document.createElement('form');
+  form.method = 'GET';
+  form.action = 'https://riaanvanwyk.vercel.app/goto.html';
+  form.target = '_blank';
+
+  // Passes ?<site> via URL search string
+  form.action += '?' + site;
+
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
+}
 	
 </script>
     
