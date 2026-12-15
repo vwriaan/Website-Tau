@@ -1096,8 +1096,8 @@ Date: 2026/07/13<br></i>
   if (window.self === window.top) return;
 
   const pWin = window.parent;
-  const STOP_OFFSET_PX = 15; // Treat (100% - 15px) as the 100% bottom
-  const REBOUND_STEPS = 10; // 100 steps of 1px
+  const STOP_OFFSET_PX = 0; // Treat (100% - 15px) as the 100% bottom
+  const REBOUND_STEPS = 15; // 100 steps of 1px
 
   let reboundTimer = null;
 
