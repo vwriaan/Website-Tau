@@ -1133,29 +1133,7 @@ Date: 2026/07/13<br></i>
   };
 
   // Smoothly step back 1px at a time in a loop until back at maxScroll
-  const start1PxReturnLoop = () => {
-    stopReturnLoop();
-    const maxScroll = getTrueMaxScroll();
-    if (window.scrollY <= maxScroll) return;
-
-    returnTimer = setInterval(() => {
-      const bound = getTrueMaxScroll();
-      const y = window.scrollY;
-
-      if (y <= bound) {
-        window.scrollTo(0, bound);
-        targetY = currentY = bound;
-        syncThumb(bound);
-        stopReturnLoop();
-        return;
-      }
-
-      const next = Math.max(bound, y - STEP_PX);
-      window.scrollTo(0, next);
-      targetY = currentY = next;
-      syncThumb(bound);
-    }, STEP_MS);
-  };
+  
 
   const tick = () => {
     const maxScroll = getTrueMaxScroll();
