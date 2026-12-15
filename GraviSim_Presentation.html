@@ -3,6 +3,19 @@
 <!DOCTYPE html>
 <html lang="en-US" prefix="og: https://ogp.me/ns#">
 <head>
+	<script>
+(() => {
+  if (window.self === window.top) {
+    // Grab the current file path (e.g. "/GraviSim_Presentation.html") plus any query/hash
+    const path = window.location.pathname.replace(/^\/+/, '');
+    const extra = window.location.search + window.location.hash;
+
+    window.location.replace(
+      'https://riaanvanwyk.vercel.app/p?' + path + extra
+    );
+  }
+})();
+</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Libre+Baskerville:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
