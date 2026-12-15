@@ -1098,4 +1098,24 @@ if (nextY > maxScroll) {
   window.scrollTo = () => {};
 })();
 </script>
+<script>
+(() => {
+  if (window.innerWidth > 768) return;
 
+  const style = document.createElement('style');
+  style.textContent = `
+    #custom-scroll-track,
+    #custom-scroll-thumb,
+    .scrollbar,
+    [id*="scroll-track"],
+    [id*="scroll-thumb"] {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      width: 0 !important;
+      pointer-events: none !important;
+    }
+  `;
+  document.head.appendChild(style);
+})();
+</script>
