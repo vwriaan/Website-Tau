@@ -31,20 +31,8 @@ function goto(site) {
 }
 
 function Download(site) {
-  const form = document.createElement('form');
-  form.method = 'GET';
-  form.action = 'https://riaanvanwyk.vercel.app/goto.html';
-  form.target = 'newWindow';
-
-  const input = document.createElement('input');
-  input.type = 'hidden';
-  input.name = 'site'; // produces ?site=<value>
-  input.value = site;
-  form.appendChild(input);
-
-  document.body.appendChild(form);
-  form.submit();
-  form.remove();
+  const url = 'https://riaanvanwyk.vercel.app/goto.html?site=' + encodeURIComponent(site) + '&download=y';
+  window.location.href = url;
 }
 	
 </script>
