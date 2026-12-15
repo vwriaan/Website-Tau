@@ -14,13 +14,19 @@
         return;
       }
 
-      // Check if download=y is present anywhere (either ?download=y or &download=y)
-      var isDownload = /(?:^|[?&])download=y(?:&|$)/i.test(raw);
+      // 1. Extract and strip back=<URL> if present
+      var backUrl = null;
+      var backMatch = raw.match(/(?:^|[?&])back=([^&]*)/i);
+      if (backMatch) {
+        try { backUrl = decodeURIComponent(backMatch[1]); } catch (e) { backUrl = backMatch[1]; }
+        raw = raw.replace(/(?:^|[?&])back=[^&]*/i, '').replace(/^[?&]+|[?&]+$/g, '');
+      }
 
-      // Remove download=y from the string so it doesn't corrupt the target URL
+      // 2. Check and strip download=y (supports both ?download=y and &download=y)
+      var isDownload = /(?:^|[?&])download=y(?:&|$)/i.test(raw);
       raw = raw.replace(/(?:^|[?&])download=y(?=&|$)/i, '').replace(/^[?&]+|[?&]+$/g, '');
 
-      // Strip leading "site=" if present
+      // 3. Strip leading "site=" if present
       if (/^site=/i.test(raw)) {
         raw = raw.slice(5);
       }
@@ -28,7 +34,7 @@
       var target = raw;
       try { target = decodeURIComponent(raw); } catch (e) { /* use raw */ }
 
-      // Check again in case download=y was inside the encoded URL (e.g., ?site=https%3A%2F%2F...%3Fdownload%3Dy)
+      // Check again in case download=y or back= were encoded inside the raw string
       if (/(?:^|[?&])download=y(?:&|$)/i.test(target)) {
         isDownload = true;
         target = target.replace(/(?:^|[?&])download=y(?=&|$)/i, '').replace(/^[?&]+|[?&]+$/g, '');
@@ -43,17 +49,19 @@
       }
 
       if (isDownload) {
-        // 1. Trigger the file download
+        // Trigger the download
         window.location.href = target;
 
-        // 2. Return to the original page after giving the browser a moment to start the download
-        setTimeout(function () {
-          if (window.history.length > 1) {
-            window.history.back();
-          } else if (document.referrer) {
-            window.location.href = document.referrer;
-          }
-        }, 800);
+        // Explicitly navigate back to the passed-in original URL
+        if (backUrl && /^https?:\/\//i.test(backUrl)) {
+          setTimeout(function () {
+            try {
+              parent.location.href = backUrl;
+            } catch (e) {
+              window.location.href = backUrl;
+            }
+          }, 800);
+        }
       } else {
         // Normal redirect behavior
         try {
