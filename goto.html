@@ -2,10 +2,10 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Redirecting…</title>
+  <title>Downloading…</title>
   <script>
     (function () {
-      var raw = window.location.search.slice(1); // strips leading "?"
+      var raw = window.location.search.slice(1);
 
       if (!raw) {
         window.addEventListener('DOMContentLoaded', function () {
@@ -14,7 +14,7 @@
         return;
       }
 
-      // 1. Extract and strip back=<URL> if present
+      // 1. Extract and strip back=<URL>
       var backUrl = null;
       var backMatch = raw.match(/(?:^|[?&])back=([^&]*)/i);
       if (backMatch) {
@@ -22,7 +22,7 @@
         raw = raw.replace(/(?:^|[?&])back=[^&]*/i, '').replace(/^[?&]+|[?&]+$/g, '');
       }
 
-      // 2. Check and strip download=y (supports both ?download=y and &download=y)
+      // 2. Check and strip download=y
       var isDownload = /(?:^|[?&])download=y(?:&|$)/i.test(raw);
       raw = raw.replace(/(?:^|[?&])download=y(?=&|$)/i, '').replace(/^[?&]+|[?&]+$/g, '');
 
@@ -32,15 +32,13 @@
       }
 
       var target = raw;
-      try { target = decodeURIComponent(raw); } catch (e) { /* use raw */ }
+      try { target = decodeURIComponent(raw); } catch (e) {}
 
-      // Check again in case download=y or back= were encoded inside the raw string
       if (/(?:^|[?&])download=y(?:&|$)/i.test(target)) {
         isDownload = true;
         target = target.replace(/(?:^|[?&])download=y(?=&|$)/i, '').replace(/^[?&]+|[?&]+$/g, '');
       }
 
-      // Only allow http(s) URLs
       if (!/^https?:\/\//i.test(target)) {
         window.addEventListener('DOMContentLoaded', function () {
           document.body.textContent = "Invalid or missing URL after /goto?";
@@ -49,21 +47,33 @@
       }
 
       if (isDownload) {
-        // Trigger the download
-        window.location.href = target;
+        window.addEventListener('DOMContentLoaded', function () {
+          // 1. Create a hidden download link (does NOT cancel when navigating back)
+          var a = document.createElement('a');
+          a.href = target;
+          a.setAttribute('download', '');
+          a.style.display = 'none';
+          document.body.appendChild(a);
+          a.click();
 
-        // Explicitly navigate back to the passed-in original URL
-        if (backUrl && /^https?:\/\//i.test(backUrl)) {
-          setTimeout(function () {
-            try {
-              parent.location.href = backUrl;
-            } catch (e) {
-              window.location.href = backUrl;
-            }
-          }, 800);
-        }
+          // 2. Also load in a hidden iframe as a fallback for cross-origin files
+          var iframe = document.createElement('iframe');
+          iframe.src = target;
+          iframe.style.display = 'none';
+          document.body.appendChild(iframe);
+
+          // 3. Wait 1.5s so the browser registers the download request, then return
+          if (backUrl && /^https?:\/\//i.test(backUrl)) {
+            setTimeout(function () {
+              try {
+                parent.location.href = backUrl;
+              } catch (e) {
+                window.location.href = backUrl;
+              }
+            }, 1500);
+          }
+        });
       } else {
-        // Normal redirect behavior
         try {
           parent.location.href = target;
         } catch (e) {
@@ -74,6 +84,7 @@
   </script>
 </head>
 <body style="font-family: sans-serif">
+  <p>Starting download…</p>
   <noscript>JavaScript is required for this redirect to work.</noscript>
 </body>
 </html>
