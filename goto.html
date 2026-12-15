@@ -5,16 +5,20 @@
   <title>Redirecting…</title>
   <script>
     (function () {
-      // Everything after "/goto?" — no decoding needed for normal URLs,
-      // but try decodeURIComponent in case the link was percent-encoded
-      var raw = window.location.search.slice(1); // strips the leading "?"
-      var target = raw;
+      // Strips the leading "?"
+      var raw = window.location.search.slice(1);
 
       if (!raw) {
-        document.body.textContent = "Usage: /goto?https://example.com";
+        document.body.textContent = "Usage: /goto?https://example.com or /goto?site=https://example.com";
         return;
       }
 
+      // If passed via form/query param as ?site=..., strip the "site=" prefix
+      if (/^site=/i.test(raw)) {
+        raw = raw.slice(5);
+      }
+
+      var target = raw;
       try { target = decodeURIComponent(raw); } catch (e) { /* use raw */ }
 
       // Only allow http(s) URLs — refuse javascript: or data: tricks
