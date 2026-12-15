@@ -935,7 +935,20 @@ Date: 2026/07/13<br></i>
     e.preventDefault();
     e.stopImmediatePropagation();
 
-    window.parent.dispatchEvent(new WheelEvent('wheel', {
+    const pWin = window.parent;
+    const iframe = pWin.document.getElementById('Iframe');
+    const bottom = iframe
+      ? (iframe.getBoundingClientRect().bottom + pWin.scrollY)
+      : pWin.document.documentElement.scrollHeight;
+    const maxScroll = Math.max(0, Math.ceil(bottom - pWin.innerHeight));
+
+    // Treat (maxScroll - 15) as the 100% bottom for the mouse wheel
+    const wheelCeiling = Math.max(0, maxScroll - 15);
+    if (e.deltaY > 0 && pWin.scrollY >= wheelCeiling) {
+      return;
+    }
+
+    pWin.dispatchEvent(new WheelEvent('wheel', {
       deltaX: e.deltaX,
       deltaY: e.deltaY,
       deltaMode: e.deltaMode,
