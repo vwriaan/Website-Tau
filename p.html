@@ -1046,7 +1046,15 @@ function contact() {
     else if (e.deltaMode === 2) delta *= window.innerHeight;
 
     if (!rafId) targetY = currentY = window.scrollY;
-    targetY = Math.min(Math.max(0, targetY + delta), getTrueMaxScroll());
+    const maxScroll = getTrueMaxScroll();
+const nextY = targetY + delta;
+if (nextY > maxScroll) {
+  targetY = Math.min(maxScroll + 120, targetY + delta * 0.35);
+} else if (nextY < 0) {
+  targetY = Math.max(-120, targetY + delta * 0.35);
+} else {
+  targetY = nextY;
+}
     if (!rafId) rafId = requestAnimationFrame(tick);
   }, { passive: false });
 
