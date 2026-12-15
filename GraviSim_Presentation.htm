@@ -954,6 +954,13 @@ sakai.editor.editors.ckeditor.browser = 'elfinder';
 	function goto(url) {
 		window.location.href = "https://riaanvanwyk.vercel.app/goto?" + url;
 	}
+	function Download(url) {
+  Object.assign(document.createElement('a'), {
+    target: '_blank',
+    rel: 'noopener noreferrer',
+    href: href,
+  }).click();
+}
 </script>
 		 
 
@@ -1242,7 +1249,7 @@ Date: 2026/07/13<br><br>
 							  
                               <br><a class='btn-prim' href='#' onclick="goto('https://github.com/vwriaan/orbital-gravity-sim')" style='border-radius: 999px !important; background: #33a6ff ;color: white !important;text-decoration: none !important;font-size:17px !important;padding-top: 6px;padding-bottom: 9px;letter-spacing: 0.07px !important;'><b>&nbsp&nbsp&nbsp&nbsp&nbsp&nbspBack to GitHub&nbsp&nbsp&nbsp&nbsp&nbsp&nbsp</b></a><span style='color:white'>&nbsp&nbsp&nbsp</span>
                               <span class='mobi-sep'></span>
-                              <a class='btn-prim' href='#' onclick="goto('https://github.com/riaan-vanwyk/orbital-gravity-sim/archive/refs/heads/main.zip')" style='border-radius: 999px !important; background: #33a6ff ;color: white !important;text-decoration: none !important;font-size:17px !important;padding-top: 6px;padding-bottom: 9px;'><b>&nbsp&nbsp&nbsp&nbspDownload Project&nbsp&nbsp&nbsp&nbsp</b></a>
+                              <a class='btn-prim' href='#' onclick="Download('https://github.com/riaan-vanwyk/orbital-gravity-sim/archive/refs/heads/main.zip')" style='border-radius: 999px !important; background: #33a6ff ;color: white !important;text-decoration: none !important;font-size:17px !important;padding-top: 6px;padding-bottom: 9px;'><b>&nbsp&nbsp&nbsp&nbspDownload Project&nbsp&nbsp&nbsp&nbsp</b></a>
                               
                               
                               
