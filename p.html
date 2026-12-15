@@ -983,9 +983,11 @@ function contact() {
   const clampAndSync = () => {
     const maxScroll = getTrueMaxScroll();
 
-    if (window.scrollY > maxScroll) {
-      window.scrollTo(0, maxScroll);
-    }
+    if (window.scrollY > maxScroll && !rafId) {
+    targetY = maxScroll;
+    currentY = window.scrollY;
+    rafId = requestAnimationFrame(tick);
+  }
 
     const track = document.getElementById('custom-scroll-track');
     const thumb = document.getElementById('custom-scroll-thumb');
@@ -1009,9 +1011,17 @@ function contact() {
   let rafId = null;
 
   const tick = () => {
-    const maxScroll = getTrueMaxScroll();
-    targetY = Math.min(Math.max(0, targetY), maxScroll);
-    const diff = targetY - currentY;
+  const maxScroll = getTrueMaxScroll();
+
+  if (targetY > maxScroll) {
+    targetY += (maxScroll - targetY) * 0.15;
+    if (targetY - maxScroll < 0.5) targetY = maxScroll;
+  } else if (targetY < 0) {
+    targetY += (0 - targetY) * 0.15;
+    if (targetY > -0.5) targetY = 0;
+  }
+
+  const diff = targetY - currentY;
 
     if (Math.abs(diff) < 0.5) {
       currentY = targetY;
