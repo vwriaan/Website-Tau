@@ -1218,22 +1218,29 @@ Date: 2026/07/13<br></i>
 })();
 </script>
 
-
 <script>
 (() => {
   const isInIframe = window.self !== window.top;
   if (!isInIframe) return;
 
-  const REBOUND_PX = 100; // Total pixels to scroll back
-  const STEP_PX = 1;      // 1px per loop step
-  const STEP_MS = 4;      // 4ms per step (~0.4s glide)
+  const REBOUND_PX = 100;     // Total pixels to scroll back
+  const STEP_PX = 1;          // 1px per loop step
+  const STEP_MS = 1;          // 1ms per step
+  const TRIGGER_RATIO = 0.99; // Trigger at 99% scroll depth
 
   let isRebounding = false;
-  let wasAtBottom = false;
+  let wasTriggered = false;
   let reboundTimer = null;
-  let settleTimer = null;
 
   const pWin = window.parent;
+
+  const getMaxScroll = () => {
+    const iframe = pWin.document.getElementById('Iframe');
+    const bottom = iframe
+      ? (iframe.getBoundingClientRect().bottom + pWin.scrollY)
+      : pWin.document.documentElement.scrollHeight;
+    return Math.max(0, Math.ceil(bottom - pWin.innerHeight));
+  };
 
   const smoothScrollBack = () => {
     if (isRebounding) return;
@@ -1255,6 +1262,31 @@ Date: 2026/07/13<br></i>
     }, STEP_MS);
   };
 
+  let lastY = pWin.scrollY;
+
+  const watchScroll = () => {
+    const y = pWin.scrollY;
+    const maxScroll = getMaxScroll();
+
+    if (maxScroll > REBOUND_PX) {
+      const triggerY = maxScroll * TRIGGER_RATIO;
+
+      // Trigger the instant scroll crosses 99% while moving downward
+      if (!isRebounding && !wasTriggered && y > lastY && y >= triggerY) {
+        wasTriggered = true;
+        smoothScrollBack();
+      }
+
+      // Reset once user scrolls back above the rebound zone
+      if (!isRebounding && y < triggerY - REBOUND_PX) {
+        wasTriggered = false;
+      }
+    }
+
+    lastY = y;
+    requestAnimationFrame(watchScroll);
+  };
+
   const onWheel = (e) => {
     if (e.deltaY < 0) {
       if (isRebounding) {
@@ -1262,27 +1294,12 @@ Date: 2026/07/13<br></i>
         reboundTimer = null;
         isRebounding = false;
       }
-      wasAtBottom = false;
-      return;
+      wasTriggered = false;
     }
-
-    if (e.deltaY <= 0 || isRebounding) return;
-
-    const yBefore = pWin.scrollY;
-    clearTimeout(settleTimer);
-
-    // Wait 180ms for p.html's smooth scroll ease to finish, then check if at bottom
-    settleTimer = setTimeout(() => {
-      const yAfter = pWin.scrollY;
-      if (yAfter > 150 && Math.abs(yAfter - yBefore) < 2 && !wasAtBottom) {
-        wasAtBottom = true;
-        smoothScrollBack();
-      }
-    }, 180);
   };
 
-  // Listen on BOTH the iframe window and parent window so stopImmediatePropagation cannot block it
   window.addEventListener('wheel', onWheel, { passive: true, capture: true });
   pWin.addEventListener('wheel', onWheel, { passive: true, capture: true });
+  requestAnimationFrame(watchScroll);
 })();
 </script>
