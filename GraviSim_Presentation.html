@@ -1082,16 +1082,11 @@ Date: 2026/07/13<br></i>
 (() => {
   if (window.self === window.top) return;
 
-  const REBOUND_PX = 100;     // Total pixels to scroll back
-  const STEP_PX = 1;          // 1px per loop step
-  const STEP_MS = 1;          // 1ms per step
-  const TRIGGER_RATIO = 0.99; // Trigger at 99% scroll depth
-
-  let isRebounding = false;
-  let wasTriggered = false;
-  let reboundTimer = null;
-
   const pWin = window.parent;
+  const TRIGGER_RATIO = 0.99; // Bounce back at 99%
+  const REBOUND_STEPS = 100;  // 100 steps of 1px
+
+  let stepsLeft = 0;
 
   const getMaxScroll = () => {
     const iframe = pWin.document.getElementById('Iframe');
@@ -1101,62 +1096,36 @@ Date: 2026/07/13<br></i>
     return Math.max(0, Math.ceil(bottom - pWin.innerHeight));
   };
 
-  const smoothScrollBack = () => {
-    if (isRebounding) return;
-    isRebounding = true;
+  // Single 1ms heartbeat loop — checks position & steps back 1px every 1ms
+  setInterval(() => {
+    const maxScroll = getMaxScroll();
+    if (maxScroll <= 150) return;
 
-    let stepsLeft = REBOUND_PX;
+    const y = pWin.scrollY;
+    const triggerY = maxScroll * TRIGGER_RATIO;
 
-    reboundTimer = setInterval(() => {
-      if (stepsLeft <= 0 || pWin.scrollY <= 0) {
-        clearInterval(reboundTimer);
-        reboundTimer = null;
-        isRebounding = false;
+    // 1. If we crossed 99% and aren't currently rebounding, queue 100px of bounce-back
+    if (stepsLeft === 0 && y >= triggerY) {
+      stepsLeft = REBOUND_STEPS;
+    }
+
+    // 2. Execute 1px step up per 1ms tick until stepsLeft reaches 0
+    if (stepsLeft > 0) {
+      if (y <= 0) {
+        stepsLeft = 0;
         return;
       }
 
-      pWin.scrollTo(0, Math.max(0, pWin.scrollY - STEP_PX));
-      pWin.dispatchEvent(new Event('scroll'));
-      stepsLeft -= STEP_PX;
-    }, STEP_MS);
-  };
+      // Feed -1px into p.html's own wheel handler so targetY & scrollbar stay 100% synced
+      pWin.dispatchEvent(new WheelEvent('wheel', {
+        deltaY: -1.5,
+        deltaMode: 0,
+        bubbles: true,
+        cancelable: true
+      }));
 
-  let lastY = pWin.scrollY;
-
-  const watchScroll = () => {
-    const y = pWin.scrollY;
-    const maxScroll = getMaxScroll();
-
-    if (maxScroll > REBOUND_PX) {
-      const triggerY = maxScroll * TRIGGER_RATIO;
-
-      if (!isRebounding && !wasTriggered && y > lastY && y >= triggerY) {
-        wasTriggered = true;
-        smoothScrollBack();
-      }
-
-      if (!isRebounding && y < triggerY - REBOUND_PX) {
-        wasTriggered = false;
-      }
+      stepsLeft--;
     }
-
-    lastY = y;
-    requestAnimationFrame(watchScroll);
-  };
-
-  const onWheel = (e) => {
-    if (e.deltaY < 0) {
-      if (isRebounding) {
-        clearInterval(reboundTimer);
-        reboundTimer = null;
-        isRebounding = false;
-      }
-      wasTriggered = false;
-    }
-  };
-
-  window.addEventListener('wheel', onWheel, { passive: true, capture: true });
-  pWin.addEventListener('wheel', onWheel, { passive: true, capture: true });
-  requestAnimationFrame(watchScroll);
+  }, 1);
 })();
 </script>
