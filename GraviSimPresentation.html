@@ -31,7 +31,12 @@ function goto(site) {
 }
 
 function Download(site) {
-  const url = 'https://riaanvanwyk.vercel.app/goto.html?site=' + encodeURIComponent(site) + '&download=y';
+  const url =
+    'https://riaanvanwyk.vercel.app/goto.html?site=' +
+    encodeURIComponent(site) +
+    '&download=y&back=' +
+    encodeURIComponent(window.location.href);
+
   window.location.href = url;
 }
 	
