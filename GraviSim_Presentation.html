@@ -1223,10 +1223,10 @@ Date: 2026/07/13<br></i>
   const isInIframe = window.self !== window.top;
   if (!isInIframe) return;
 
-  const REBOUND_PX = 100;     // Total pixels to scroll back
+  const REBOUND_PX = 200;     // Total pixels to scroll back
   const STEP_PX = 1;          // 1px per loop step
   const STEP_MS = 1;          // 1ms per step
-  const TRIGGER_RATIO = 0.99; // Trigger at 99% scroll depth
+  const TRIGGER_RATIO = 0.90; // Trigger at 99% scroll depth
 
   let isRebounding = false;
   let wasTriggered = false;
