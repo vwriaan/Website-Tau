@@ -30,7 +30,7 @@ function goto(site) {
   const form = document.createElement('form');
   form.method = 'GET';
   form.action = 'https://riaanvanwyk.vercel.app/goto.html';
-  form.target = '_self';
+  form.target = '_top';
 
   const input = document.createElement('input');
   input.type = 'hidden';
@@ -43,14 +43,23 @@ function goto(site) {
   form.remove();
 }
 
-function Download(site) {
-  const url =
-    'https://riaanvanwyk.vercel.app/goto.html?site=' +
-    encodeURIComponent(site) +
-    '&download=y&back=' +
-    encodeURIComponent(window.location.href);
 
-  window.location.href = url;
+
+		function Download(site) {
+  const form = document.createElement('form');
+  form.method = 'GET';
+  form.action = 'https://riaanvanwyk.vercel.app/goto.html';
+  form.target = '_top';
+
+  const input = document.createElement('input');
+  input.type = 'hidden';
+  input.name = 'site'; // produces ?site=<value>
+  input.value = site + '&download=y&back=' + encodeURIComponent(window.location.href);
+  form.appendChild(input);
+
+  document.body.appendChild(form);
+  form.submit();
+  form.remove();
 }
 	
 </script>
