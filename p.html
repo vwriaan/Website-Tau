@@ -902,7 +902,7 @@ function contact() {
 
   // Make wheel events over the iframe hit THIS page instead of the iframe
   const style = document.createElement('style');
-  style.textContent = '#Iframe { pointer-events: none !important; }';
+  style.textContent = '#Iframe { pointer-events: auto !important; }';
   document.head.appendChild(style);
 
   let targetY = window.scrollY;
@@ -960,7 +960,7 @@ function contact() {
   // 1. Hide empty #Iframe if no src was loaded, and prevent wheel trapping
   const fixStyle = document.createElement('style');
   fixStyle.textContent = `
-    #Iframe { pointer-events: none !important; }
+    #Iframe { pointer-events: auto !important; }
     #Iframe:not([src]) { display: none !important; }
     .scrollbar { display: none !important; }
   `;
