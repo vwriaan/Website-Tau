@@ -13,14 +13,17 @@
         window.open("./cv.html", '_blank');
     }
 	
-	function goto(site) {
+function goto(site) {
   const form = document.createElement('form');
   form.method = 'GET';
   form.action = 'https://riaanvanwyk.vercel.app/goto.html';
   form.target = '_self';
 
-  // Passes ?<site> via URL search string
-  form.action += '?' + site;
+  const input = document.createElement('input');
+  input.type = 'hidden';
+  input.name = 'site'; // produces ?site=<value>
+  input.value = site;
+  form.appendChild(input);
 
   document.body.appendChild(form);
   form.submit();
