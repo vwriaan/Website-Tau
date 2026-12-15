@@ -1252,3 +1252,28 @@ Date: 2026/07/13<br></i>
 })();
 </script>
         
+<script>
+(() => {
+  const isMobile = window.matchMedia('(pointer: coarse), (max-width: 768px)').matches;
+  if (!isMobile) return;
+
+  // Disable openLightbox / closeLightbox
+  window.openLightbox = () => {};
+  window.closeLightbox = () => {};
+
+  // Strip onclick handlers and pointer cursor from presentation images
+  const disableImageLightbox = () => {
+    document.querySelectorAll('img.llll').forEach((img) => {
+      img.removeAttribute('onclick');
+      img.style.setProperty('cursor', 'default', 'important');
+    });
+
+    const box = document.getElementById('lightbox');
+    if (box) box.style.setProperty('display', 'none', 'important');
+  };
+
+  disableImageLightbox();
+  window.addEventListener('DOMContentLoaded', disableImageLightbox);
+  window.addEventListener('load', disableImageLightbox);
+})();
+</script>
