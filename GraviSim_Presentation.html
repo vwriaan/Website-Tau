@@ -51,11 +51,26 @@ function goto(site) {
   form.action = 'https://riaanvanwyk.vercel.app/goto.html';
   form.target = '_top';
 
-  const input = document.createElement('input');
-  input.type = 'hidden';
-  input.name = 'site'; // produces ?site=<value>
-  input.value = site + '&download=y&back=' + encodeURIComponent(window.location.href);
-  form.appendChild(input);
+  let returnUrl;
+  try {
+    returnUrl = window.top.location.href;
+  } catch (e) {
+    returnUrl = window.location.href;
+  }
+
+  const fields = {
+    site: site,
+    download: 'y',
+    back: returnUrl
+  };
+
+  for (const [name, value] of Object.entries(fields)) {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = name;
+    input.value = value;
+    form.appendChild(input);
+  }
 
   document.body.appendChild(form);
   form.submit();
