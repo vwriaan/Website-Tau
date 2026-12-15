@@ -1093,23 +1093,39 @@ Date: 2026/07/13<br></i>
 
 <script>
 (() => {
-  const EASE = 0.14;
-  const STOP_OFFSET_PX = 15; // Treat (100% - 15px) as the bottom
+  if (window.self === window.top) return;
+
+  const pWin = window.parent;
+  const STOP_OFFSET_PX = 15; // Treat (100% - 15px) as the 100% bottom
   const REBOUND_STEPS = 100; // 100 steps of 1px
 
-  // Ensure the page itself can scroll cleanly
-  const style = document.createElement('style');
-  style.textContent = `
-    html, body {
-      overflow-y: auto !important;
-      overflow-x: hidden !important;
-      height: auto !important;
-      min-height: 100vh !important;
-    }
-  `;
-  document.head.appendChild(style);
+  let reboundTimer = null;
 
-  const getMaxScroll = () => {
+  // 1. Re-enable pointer events on #Iframe & disable duplicate inner scrollbars
+  try {
+    const parentFrame = pWin.document.getElementById('Iframe');
+    if (parentFrame) {
+      parentFrame.style.setProperty('pointer-events', 'auto', 'important');
+    }
+  } catch (e) {}
+
+  const iframeOverride = document.createElement('style');
+  iframeOverride.textContent = `
+    html, body {
+      overflow: visible !important;
+      height: auto !important;
+      min-height: 0 !important;
+    }
+    #custom-scroll-track { display: none !important; }
+    center { transform: none !important; }
+  `;
+  document.head.appendChild(iframeOverride);
+
+  // 2. Sync exact project bottom height with p.html
+  const syncHeightWithViewer = () => {
+    const center = document.querySelector('center');
+    if (center) center.style.transform = 'none';
+
     let bottom = 0;
     document.querySelectorAll('.abcde img, .abcde span, .abcde i, .abcde button').forEach((el) => {
       const r = el.getBoundingClientRect();
@@ -1117,93 +1133,114 @@ Date: 2026/07/13<br></i>
         bottom = r.bottom + window.scrollY;
       }
     });
-    const fullHeight = bottom > 0 ? Math.ceil(bottom) + 40 : document.documentElement.scrollHeight;
-    return Math.max(0, fullHeight - window.innerHeight - STOP_OFFSET_PX);
+
+    if (bottom > 0) {
+      pWin.postMessage({
+        type: 'setIframeHeight',
+        height: Math.ceil(bottom) + 230
+      }, '*');
+    }
   };
 
-  let targetY = window.scrollY;
-  let currentY = window.scrollY;
-  let rafId = null;
-  let reboundTimer = null;
+  window.addEventListener('load', syncHeightWithViewer);
+  window.addEventListener('resize', syncHeightWithViewer);
+  if (document.fonts) document.fonts.ready.then(syncHeightWithViewer);
+  document.querySelectorAll('img').forEach((img) => {
+    if (!img.complete) img.addEventListener('load', syncHeightWithViewer);
+  });
+  new ResizeObserver(syncHeightWithViewer).observe(document.body);
+  setTimeout(syncHeightWithViewer, 100);
+  setTimeout(syncHeightWithViewer, 600);
 
+  // 3. Calculate the (100% - 15px) bottom threshold in p.html
+  const getWheelMaxScroll = () => {
+    const iframe = pWin.document.getElementById('Iframe');
+    const bottom = iframe
+      ? (iframe.getBoundingClientRect().bottom + pWin.scrollY)
+      : pWin.document.documentElement.scrollHeight;
+    return Math.max(0, Math.ceil(bottom - pWin.innerHeight) - STOP_OFFSET_PX);
+  };
+
+  // 4. Smooth 100px 1ms rebound loop (sends -1px wheel ticks to p.html so its easing & thumb never fight back)
   const startRebound = () => {
     if (reboundTimer) return;
-
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-
     let stepsLeft = REBOUND_STEPS;
-    let pos = window.scrollY;
 
     reboundTimer = setInterval(() => {
-      if (stepsLeft <= 0 || pos <= 0) {
+      if (stepsLeft <= 0 || pWin.scrollY <= 0) {
         clearInterval(reboundTimer);
         reboundTimer = null;
-        targetY = currentY = pos;
         return;
       }
 
-      pos = Math.max(0, pos - 1);
-      targetY = currentY = pos;
-      window.scrollTo(0, pos);
+      pWin.dispatchEvent(new WheelEvent('wheel', {
+        deltaY: -1,
+        deltaMode: 0,
+        bubbles: true,
+        cancelable: true
+      }));
+
       stepsLeft--;
     }, 1);
   };
 
-  const tick = () => {
-    const maxScroll = getMaxScroll();
-    targetY = Math.min(Math.max(0, targetY), maxScroll);
+  // 5. Handle wheel events (both inside iframe and on outer p.html margins)
+  const handleWheel = (e, isFromParent) => {
+    if (!e.isTrusted || e.ctrlKey) return;
 
-    const diff = targetY - currentY;
-    if (Math.abs(diff) < 0.5) {
-      currentY = targetY;
-      window.scrollTo(0, Math.round(currentY));
-      rafId = null;
-
-      if (Math.round(currentY) >= maxScroll && maxScroll > REBOUND_STEPS) {
-        startRebound();
-      }
-      return;
+    if (!isFromParent) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
     }
 
-    currentY += diff * EASE;
-    window.scrollTo(0, Math.round(currentY));
-
-    if (Math.round(currentY) >= maxScroll && maxScroll > REBOUND_STEPS) {
-      rafId = null;
-      startRebound();
-      return;
-    }
-
-    rafId = requestAnimationFrame(tick);
-  };
-
-  window.addEventListener('wheel', (e) => {
-    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-
+    // Cancel rebound if user scrolls UP; block downward inertia while rebounding
     if (reboundTimer) {
       if (e.deltaY < 0) {
         clearInterval(reboundTimer);
         reboundTimer = null;
-        targetY = currentY = window.scrollY;
       } else {
-        return; // Block leftover downward wheel inertia during rebound
+        if (isFromParent) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+        return;
       }
     }
 
-    let delta = e.deltaY;
-    if (e.deltaMode === 1) delta *= 32;
-    else if (e.deltaMode === 2) delta *= window.innerHeight;
+    const maxScroll = getWheelMaxScroll();
 
-    const maxScroll = getMaxScroll();
-    if (!rafId) targetY = currentY = window.scrollY;
+    // Stop wheel at (100% - 15px) and trigger the 100px rebound
+    if (e.deltaY > 0 && maxScroll > REBOUND_STEPS && pWin.scrollY >= maxScroll) {
+      if (isFromParent) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+      startRebound();
+      return;
+    }
 
-    targetY = Math.min(Math.max(0, targetY + delta), maxScroll);
-    if (!rafId) rafId = requestAnimationFrame(tick);
-  }, { passive: false, capture: true });
+    // Forward valid wheel ticks from inside iframe to p.html
+    if (!isFromParent) {
+      pWin.dispatchEvent(new WheelEvent('wheel', {
+        deltaX: e.deltaX,
+        deltaY: e.deltaY,
+        deltaMode: e.deltaMode,
+        bubbles: true,
+        cancelable: true
+      }));
+    }
+  };
+
+  window.addEventListener('wheel', (e) => handleWheel(e, false), { passive: false, capture: true });
+  pWin.addEventListener('wheel', (e) => handleWheel(e, true), { passive: false, capture: true });
+
+  // 6. 1ms watcher to catch momentum arriving at (100% - 15px) even after wheel stops
+  setInterval(() => {
+    if (reboundTimer) return;
+    const maxScroll = getWheelMaxScroll();
+    if (maxScroll > REBOUND_STEPS && pWin.scrollY >= maxScroll) {
+      startRebound();
+    }
+  }, 1);
 })();
 </script>
