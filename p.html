@@ -866,14 +866,16 @@ function contact() {
   };
 
   // 3. Clamp scroll position and sync the custom blue scrollbar thumb
+  const isTouch = window.matchMedia('(pointer: coarse)').matches;
+
+  // 3. Clamp scroll position and sync the custom blue scrollbar thumb
   const clampAndSync = () => {
     const maxScroll = getTrueMaxScroll();
 
-    if (window.scrollY > maxScroll && !rafId) {
-    targetY = maxScroll;
-    currentY = window.scrollY;
-    rafId = requestAnimationFrame(tick);
-  }
+    // Only clamp on desktop; let mobile use native smooth rubber-band overscroll
+    if (!isTouch && window.scrollY > maxScroll) {
+      window.scrollTo(0, maxScroll);
+    }
 
     const track = document.getElementById('custom-scroll-track');
     const thumb = document.getElementById('custom-scroll-thumb');
