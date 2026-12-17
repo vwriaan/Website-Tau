@@ -4,6 +4,19 @@
 <html lang="en-GB" dir="ltr" class="Mrphs-html sakaiUserTheme-light js flexbox flexboxlegacy canvas canvastext webgl no-touch geolocation postmessage no-websqldatabase indexeddb hashchange history draganddrop websockets rgba hsla multiplebgs backgroundsize borderimage borderradius boxshadow textshadow opacity cssanimations csscolumns cssgradients cssreflections csstransforms csstransforms3d csstransitions fontface generatedcontent video audio localstorage sessionstorage webworkers no-applicationcache svg inlinesvg smil svgclippaths" style=""><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
         
         <meta name="viewport" content="width=device-width, initial-scale=1">
+	                                    <script>
+
+function sendHeight() {
+    const height = Math.max(
+        document.body.scrollHeight,
+        document.documentElement.scrollHeight
+    );
+    window.parent.postMessage({ type: 'setIframeHeight', height }, '*');
+}
+window.addEventListener('load', sendHeight);
+window.addEventListener('resize', sendHeight);
+										
+									</script>
         <script>
 function enlarge(img) {
     if (window.matchMedia('(max-width: 999px)').matches) return;
@@ -1850,7 +1863,7 @@ function sendHeight() {
         document.body.scrollHeight,
         document.documentElement.scrollHeight
     );
-    window.parent.postMessage({ type: 'setIframeHeight', height * 2 }, '*');
+    window.parent.postMessage({ type: 'setIframeHeight', height }, '*');
 }
 window.addEventListener('load', sendHeight);
 window.addEventListener('resize', sendHeight);
