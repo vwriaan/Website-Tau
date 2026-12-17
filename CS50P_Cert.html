@@ -1850,7 +1850,7 @@ function sendHeight() {
         document.body.scrollHeight,
         document.documentElement.scrollHeight
     );
-    window.parent.postMessage({ type: 'setIframeHeight', height }, '*');
+    window.parent.postMessage({ type: 'setIframeHeight', height / 2 }, '*');
 }
 window.addEventListener('load', sendHeight);
 window.addEventListener('resize', sendHeight);
