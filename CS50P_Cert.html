@@ -11,7 +11,7 @@ function sendHeight() {
         document.body.scrollHeight,
         document.documentElement.scrollHeight
     );
-    window.parent.postMessage({ type: 'setIframeHeight', height - 100 }, '*');
+    window.parent.postMessage({ type: 'setIframeHeight', height }, '*');
 }
 window.addEventListener('load', sendHeight);
 window.addEventListener('resize', sendHeight);
@@ -1863,7 +1863,7 @@ function sendHeight() {
         document.body.scrollHeight,
         document.documentElement.scrollHeight
     );
-    window.parent.postMessage({ type: 'setIframeHeight', height - 100}, '*');
+    window.parent.postMessage({ type: 'setIframeHeight', height }, '*');
 }
 window.addEventListener('load', sendHeight);
 window.addEventListener('resize', sendHeight);
