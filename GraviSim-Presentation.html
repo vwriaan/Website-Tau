@@ -3411,4 +3411,162 @@ update_responsiveness()
   }, 500);
 </script>
     
- 
+ <style>
+  /* Prevent mobile pull-to-refresh & overscroll bounce */
+  html, body {
+    overscroll-behavior-y: none !important;
+    touch-action: pan-x; /* block native vertical pan/refresh so our script handles it */
+  }
+</style>
+
+<script>
+(function () {
+  let isTouching = false;
+  let lastY = 0;
+  let lastTime = 0;
+  let velocity = 0; // px per ms
+  let rafId = null;
+
+  // Tune these to taste
+  const FRICTION = 0.95;        // lower = stops faster (0.90–0.97 is natural)
+  const MIN_VELOCITY = 0.05;    // cutoff speed (px/ms)
+  const MAX_VELOCITY = 4.0;     // cap super-fast flicks
+
+  function getScrollY() {
+    const top = parseFloat(document.body.style.top);
+    return isNaN(top) ? 0 : -top;
+  }
+
+  function getMaxScroll() {
+    const body = document.body;
+    const bodyRect = body.getBoundingClientRect();
+    let maxBottom = 0;
+    const elements = body.querySelectorAll('*');
+    for (let i = 0; i < elements.length; i++) {
+      const el = elements[i];
+      const tag = el.tagName.toLowerCase();
+      if (['script', 'style', 'app-weava-root', 'py-script', 'py-env', 'py-config'].includes(tag)) continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) continue;
+      const relBottom = rect.bottom - bodyRect.top;
+      if (relBottom > maxBottom) maxBottom = relBottom;
+    }
+    return Math.max(0, maxBottom - window.innerHeight + 100);
+  }
+
+  function updateThumb(scrollY, maxScroll) {
+    const track = document.getElementById('py-scroll-track');
+    const thumb = document.getElementById('py-scroll-thumb');
+    if (!track || !thumb) return;
+    if (maxScroll <= 0) {
+      track.style.display = 'none';
+      return;
+    }
+    track.style.display = 'block';
+    const margin = window.innerWidth < 768 ? 0 : 4;
+    const trackH = Math.max(0, window.innerHeight - margin * 2);
+    const totalH = window.innerHeight + maxScroll;
+    const thumbH = Math.max(30, (window.innerHeight / totalH) * trackH);
+    const maxThumbTop = trackH - thumbH;
+    const thumbTop = maxScroll > 0 ? (scrollY / maxScroll) * maxThumbTop : 0;
+
+    thumb.style.height = thumbH + 'px';
+    thumb.style.top = thumbTop + 'px';
+  }
+
+  function setScrollY(newY) {
+    const maxScroll = getMaxScroll();
+    const clamped = Math.max(0, Math.min(newY, maxScroll));
+    document.body.style.top = `${-clamped}px`;
+    document.body.style.left = '0px';
+    updateThumb(clamped, maxScroll);
+    return clamped;
+  }
+
+  function stopMomentum() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function runMomentum() {
+    if (isTouching) return;
+    velocity *= FRICTION;
+
+    if (Math.abs(velocity) < MIN_VELOCITY) {
+      velocity = 0;
+      rafId = null;
+      return;
+    }
+
+    const currentY = getScrollY();
+    const nextY = setScrollY(currentY + velocity * 16); // ~16ms frame step
+
+    // Stop immediately if we hit the top or bottom boundary
+    if (nextY === currentY && Math.abs(velocity) > 0) {
+      velocity = 0;
+      rafId = null;
+      return;
+    }
+
+    rafId = requestAnimationFrame(runMomentum);
+  }
+
+  window.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    if (typeof isLightboxOpen !== 'undefined' && isLightboxOpen) return;
+
+    stopMomentum();
+    isTouching = true;
+    lastY = e.touches[0].clientY;
+    lastTime = performance.now();
+    velocity = 0;
+  }, { passive: true, capture: true });
+
+  window.addEventListener('touchmove', (e) => {
+    if (!isTouching || e.touches.length !== 1) return;
+    if (typeof isLightboxOpen !== 'undefined' && isLightboxOpen) return;
+
+    // Prevent browser pull-to-refresh and stop PyScript's duplicate listener
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const now = performance.now();
+    const currentY = e.touches[0].clientY;
+    const deltaY = lastY - currentY;
+    const dt = Math.max(1, now - lastTime);
+
+    // Smooth velocity tracking
+    const instantVel = deltaY / dt;
+    velocity = Math.max(-MAX_VELOCITY, Math.min(MAX_VELOCITY, velocity * 0.4 + instantVel * 0.6));
+
+    setScrollY(getScrollY() + deltaY);
+
+    lastY = currentY;
+    lastTime = now;
+  }, { passive: false, capture: true });
+
+  window.addEventListener('touchend', () => {
+    if (!isTouching) return;
+    isTouching = false;
+
+    // If user paused their finger before lifting, don't flick
+    if (performance.now() - lastTime > 80) {
+      velocity = 0;
+      return;
+    }
+
+    if (Math.abs(velocity) >= MIN_VELOCITY) {
+      stopMomentum();
+      rafId = requestAnimationFrame(runMomentum);
+    }
+  }, { passive: true, capture: true });
+
+  window.addEventListener('touchcancel', () => {
+    isTouching = false;
+    velocity = 0;
+    stopMomentum();
+  }, { passive: true, capture: true });
+})();
+</script>
