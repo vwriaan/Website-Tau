@@ -4,6 +4,46 @@
 
 
 <!doctype html>
+<style>
+	/* Hide the native scrollbar's track/thumb styling clashes and style it directly */
+html {
+    /* Firefox */
+    scrollbar-width: thin;
+    scrollbar-color: #33a6ff rgba(255, 255, 255, 0.08);
+}
+
+/* Chrome, Edge, Safari */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-radius: 999px;
+    margin: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #33a6ff !important;
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #5cb8ff !important;
+}
+
+/* Mobile: thin edge indicator */
+@media (max-width: 767px) {
+    ::-webkit-scrollbar {
+        width: 2px;
+    }
+    ::-webkit-scrollbar-track {
+        margin: 0;
+        border-radius: 0;
+    }
+}
+</style>
 <html lang="en">
   <head>
 	  <script>
