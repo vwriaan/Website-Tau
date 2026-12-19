@@ -695,17 +695,6 @@
 (() => {
   if (window.innerWidth <= 768) return;
 
-  const getTrueMaxScroll = () => {
-    const iframe = document.getElementById('Iframe');
-    const img = document.querySelector('#about img');
-    const target = (iframe && iframe.getAttribute('src')) ? iframe : (img || document.getElementById('about'));
-    if (target) {
-      const bottom = target.getBoundingClientRect().bottom + window.scrollY;
-      return Math.max(0, Math.ceil(bottom - window.innerHeight));
-    }
-    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  };
-
   window.addEventListener(
     'wheel',
     (e) => {
@@ -713,13 +702,39 @@
       e.preventDefault();
       e.stopImmediatePropagation();
 
+      const track = document.getElementById('custom-scroll-track');
+      const thumb = document.getElementById('custom-scroll-thumb');
+      if (!track || !thumb) return;
+
+      const trackHeight = track.getBoundingClientRect().height;
+      const thumbHeight = thumb.getBoundingClientRect().height || 50;
+      const maxThumbTop = trackHeight - thumbHeight;
+      if (maxThumbTop <= 0) return;
+
+      // Read current thumb position from its transform matrix
+      const currentTransform = getComputedStyle(thumb).transform;
+      const currentTop =
+        currentTransform && currentTransform !== 'none'
+          ? new DOMMatrix(currentTransform).m42
+          : 0;
+
+      // Convert wheel delta into thumb movement, clamped 0% to 100%
       let delta = e.deltaY;
       if (e.deltaMode === 1) delta *= 32;
       else if (e.deltaMode === 2) delta *= window.innerHeight;
 
-      const maxScroll = getTrueMaxScroll();
-      const next = Math.min(Math.max(window.scrollY + delta, 0), maxScroll);
-      window.scrollTo(0, next);
+      const nextTop = Math.min(Math.max(currentTop + delta * 0.25, 0), maxThumbTop);
+      const ratio = nextTop / maxThumbTop;
+
+      // Drive the thumb directly to the new position
+      thumb.style.setProperty('transform', `translateY(${nextTop}px)`, 'important');
+
+      // Drive the page scroll directly from that same 0..1 ratio
+      const maxScroll = Math.max(
+        0,
+        (document.scrollingElement || document.documentElement).scrollHeight - window.innerHeight
+      );
+      window.scrollTo(0, Math.round(ratio * maxScroll));
     },
     { capture: true, passive: false }
   );
