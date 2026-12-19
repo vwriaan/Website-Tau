@@ -1447,3 +1447,49 @@ if (nextY > maxScroll) {
   syncThumb();
 })();
 </script>
+<script>
+(() => {
+  const dedupe = () => {
+    // 1. Remove duplicate custom scrollbar tracks/thumbs (keep only the first one)
+    const tracks = document.querySelectorAll('#custom-scroll-track');
+    for (let i = 1; i < tracks.length; i++) tracks[i].remove();
+
+    const thumbs = document.querySelectorAll('#custom-scroll-thumb');
+    for (let i = 1; i < thumbs.length; i++) thumbs[i].remove();
+
+    // 2. Remove duplicate lightbox overlays (keep only the first one)
+    const lightboxes = document.querySelectorAll('#viewer-lightbox');
+    for (let i = 1; i < lightboxes.length; i++) lightboxes[i].remove();
+
+    // 3. Remove duplicate <link rel="icon"> and <link rel="apple-touch-icon">
+    ['link[rel="icon"]', 'link[rel="apple-touch-icon"]'].forEach((selector) => {
+      const seen = new Set();
+      document.querySelectorAll(selector).forEach((el) => {
+        const key = el.getAttribute('href') || '';
+        if (seen.has(key)) el.remove();
+        else seen.add(key);
+      });
+    });
+
+    // 4. Remove duplicate identical <style> blocks
+    const seenStyles = new Set();
+    document.querySelectorAll('style').forEach((styleEl) => {
+      const css = styleEl.textContent.replace(/\s+/g, ' ').trim();
+      if (!css) return;
+      if (seenStyles.has(css)) styleEl.remove();
+      else seenStyles.add(css);
+    });
+
+    // 5. Remove duplicate legacy .scrollbar elements if the custom track is present
+    if (document.getElementById('custom-scroll-track')) {
+      document.querySelectorAll('.scrollbar').forEach((el) => el.remove());
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', dedupe, { once: true });
+  } else {
+    dedupe();
+  }
+})();
+</script>
