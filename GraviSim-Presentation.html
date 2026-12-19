@@ -3611,23 +3611,21 @@ update_responsiveness()
 </script>
 <script>
 (function () {
-  function toggleSpacers() {
-    const isMobile = window.innerWidth < 768;
-    const spacers = document.querySelectorAll('span#spacer');
+  function toggleFirstSpacer() {
+    const spacer = document.querySelector('span#spacer');
+    if (!spacer) return;
 
-    spacers.forEach((el) => {
-      if (isMobile) {
-        el.style.setProperty('display', 'none', 'important');
-      } else {
-        el.style.removeProperty('display');
-      }
-    });
+    if (window.innerWidth < 768) {
+      spacer.style.setProperty('display', 'none', 'important');
+    } else {
+      spacer.style.removeProperty('display');
+    }
   }
 
   window.addEventListener('load', () => {
     setTimeout(() => {
-      toggleSpacers();
-      window.addEventListener('resize', toggleSpacers);
+      toggleFirstSpacer();
+      window.addEventListener('resize', toggleFirstSpacer);
     }, 3000);
   });
 })();
