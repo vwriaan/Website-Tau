@@ -990,17 +990,10 @@ function contact() {
   let rafId = null;
 
   const tick = () => {
-  const maxScroll = getTrueMaxScroll();
+    const maxScroll = getTrueMaxScroll();
+    targetY = Math.min(Math.max(targetY, 0), maxScroll);
 
-  if (targetY > maxScroll) {
-    targetY += (maxScroll - targetY) * 0.15;
-    if (targetY - maxScroll < 0.5) targetY = maxScroll;
-  } else if (targetY < 0) {
-    targetY += (0 - targetY) * 0.15;
-    if (targetY > -0.5) targetY = 0;
-  }
-
-  const diff = targetY - currentY;
+    const diff = targetY - currentY;
 
     if (Math.abs(diff) < 0.5) {
       currentY = targetY;
@@ -1015,6 +1008,21 @@ function contact() {
     clampAndSync();
     rafId = requestAnimationFrame(tick);
   };
+
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+
+    let delta = e.deltaY;
+    if (e.deltaMode === 1) delta *= 32;
+    else if (e.deltaMode === 2) delta *= window.innerHeight;
+
+    if (!rafId) targetY = currentY = window.scrollY;
+    const maxScroll = getTrueMaxScroll();
+    targetY = Math.min(Math.max(targetY + delta, 0), maxScroll);
+
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }, { passive: false });
 
   window.addEventListener('wheel', (e) => {
     if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
