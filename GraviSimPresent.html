@@ -396,22 +396,26 @@
   </body>
 </html>
 <script>
+  let lastHeight = 0;
+
   function sendHeightToParent() {
-    const height = Math.max(
-      document.body.scrollHeight,
-      document.documentElement.scrollHeight
-    );
-    window.parent.postMessage({ type: 'setIframeHeight', height: height + 220 }, '*');
+    const main = document.querySelector('main.container');
+    if (!main) return;
+
+    // Measure actual content height, not the stretched iframe body
+    const height = Math.ceil(main.getBoundingClientRect().height);
+
+    // Only send if it actually changed by more than 2px (stops the loop)
+    if (Math.abs(height - lastHeight) > 2) {
+      lastHeight = height;
+      // +190 cancels out the -190 in your parent page listener
+      window.parent.postMessage({ type: 'setIframeHeight', height: height + 190 }, '*');
+    }
   }
 
-  // Send on load, resize, and after every image finishes loading
   window.addEventListener('load', sendHeightToParent);
   window.addEventListener('resize', sendHeightToParent);
   document.querySelectorAll('img').forEach((img) => {
     img.addEventListener('load', sendHeightToParent);
   });
-
-  // Also observe any layout changes (just in case)
-  new ResizeObserver(sendHeightToParent).observe(document.body);
-  sendHeightToParent();
 </script>
