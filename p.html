@@ -845,3 +845,83 @@
   }
 })();
 </script>
+<script>
+(() => {
+  if (window.innerWidth <= 768) return;
+
+  const iframe = document.getElementById('Iframe');
+
+  // 1. Kill native overscroll & ensure clean scrolling on parent
+  const style = document.createElement('style');
+  style.textContent = `
+    html, body { overscroll-behavior: none !important; }
+  `;
+  document.head.appendChild(style);
+
+  // 2. Single source of truth for max scroll (matches your custom scrollbar)
+  const getMaxScroll = () => {
+    const img = document.querySelector('#about img');
+    const target = iframe && iframe.getAttribute('src') ? iframe : (img || document.getElementById('about'));
+    if (target) {
+      const bottom = target.getBoundingClientRect().bottom + window.scrollY;
+      return Math.max(0, Math.ceil(bottom - window.innerHeight));
+    }
+    return Math.max(0, (document.scrollingElement || document.documentElement).scrollHeight - window.innerHeight);
+  };
+
+  // 3. One unified scroll function
+  const applyScroll = (deltaY, deltaMode) => {
+    let delta = deltaY;
+    if (deltaMode === 1) delta *= 32;
+    else if (deltaMode === 2) delta *= window.innerHeight;
+
+    const maxScroll = getMaxScroll();
+    const next = Math.min(Math.max(window.scrollY + delta, 0), maxScroll);
+    window.scrollTo(0, next);
+
+    const track = document.getElementById('custom-scroll-track');
+    const thumb = document.getElementById('custom-scroll-thumb');
+    if (track && thumb && maxScroll > 0) {
+      const trackHeight = track.getBoundingClientRect().height;
+      const thumbHeight = thumb.getBoundingClientRect().height || 50;
+      const ratio = next / maxScroll;
+      thumb.style.setProperty('transform', `translateY(${ratio * (trackHeight - thumbHeight)}px)`, 'important');
+    }
+  };
+
+  // 4. Intercept wheel once, in capture phase, before anything else can touch it
+  const onWheel = (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    applyScroll(e.deltaY, e.deltaMode);
+  };
+
+  window.addEventListener('wheel', onWheel, { capture: true, passive: false });
+
+  // 5. Same-origin iframe bridge: stop the iframe from scrolling itself and forward all wheel events (including over images) to parent
+  const lockIframe = () => {
+    if (!iframe) return;
+    try {
+      const doc = iframe.contentDocument || iframe.contentWindow.document;
+      const win = iframe.contentWindow;
+
+      // Prevent the iframe itself from scrolling or bouncing
+      if (doc.documentElement) doc.documentElement.style.overflow = 'hidden';
+      if (doc.body) doc.body.style.overflow = 'hidden';
+
+      // Capture wheel anywhere inside the iframe (including over images)
+      win.addEventListener('wheel', onWheel, { capture: true, passive: false });
+      doc.addEventListener('wheel', onWheel, { capture: true, passive: false });
+    } catch (err) {
+      // If cross-origin, nothing can be injected inside; fallback is pointer-events
+      iframe.style.pointerEvents = 'none';
+    }
+  };
+
+  if (iframe) {
+    iframe.addEventListener('load', lockIframe);
+    lockIframe();
+  }
+})();
+</script>
