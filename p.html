@@ -1036,9 +1036,9 @@ function contact() {
     const maxScroll = getTrueMaxScroll();
 const nextY = targetY + delta;
 if (nextY > maxScroll) {
-  targetY = Math.min(maxScroll, targetY + delta * 0.35);
+  targetY = Math.min(maxScroll, 100000);
 } else if (nextY < 0) {
-  targetY = Math.max(-120, targetY + delta * 0.35);
+  targetY = Math.max(0, targetY + delta * 0.35);
 } else {
   targetY = nextY;
 }
