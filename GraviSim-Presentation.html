@@ -3609,3 +3609,26 @@ update_responsiveness()
   wrapRedirect('Download');
 })();
 </script>
+<script>
+(function () {
+  function toggleSpacers() {
+    const isMobile = window.innerWidth < 768;
+    const spacers = document.querySelectorAll('span#spacer');
+
+    spacers.forEach((el) => {
+      if (isMobile) {
+        el.style.setProperty('display', 'none', 'important');
+      } else {
+        el.style.removeProperty('display');
+      }
+    });
+  }
+
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      toggleSpacers();
+      window.addEventListener('resize', toggleSpacers);
+    }, 3000);
+  });
+})();
+</script>
