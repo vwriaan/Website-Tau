@@ -1,473 +1,299 @@
-<script>
-(() => {
-  const EASE = 0.12;
-
-  const fixStyle = document.createElement('style');
-  fixStyle.textContent = `
-    html, body { overscroll-behavior: none !important; }
-    #Iframe { pointer-events: auto !important; }
-    #Iframe:not([src]) { display: none !important; }
-    .scrollbar { display: none !important; }
-  `;
-  document.head.appendChild(fixStyle);
-
-  const getTrueMaxScroll = () => {
-    const iframe = document.getElementById('Iframe');
-    const img = document.querySelector('#about img');
-    const target = (iframe && iframe.getAttribute('src')) ? iframe : (img || document.getElementById('about'));
-    if (target) {
-      const bottom = target.getBoundingClientRect().bottom + window.scrollY;
-      return Math.max(0, Math.ceil(bottom - window.innerHeight));
-    }
-    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  };
-
-  const syncThumb = () => {
-    const maxScroll = getTrueMaxScroll();
-    const track = document.getElementById('custom-scroll-track');
-    const thumb = document.getElementById('custom-scroll-thumb');
-    if (!track || !thumb) return;
-
-    if (maxScroll <= 1) {
-      track.style.setProperty('display', 'none', 'important');
-      return;
-    }
-
-    track.style.setProperty('display', 'block', 'important');
-    const trackHeight = track.getBoundingClientRect().height;
-    const thumbHeight = thumb.getBoundingClientRect().height || 50;
-    const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
-    thumb.style.setProperty('transform', `translateY(${ratio * (trackHeight - thumbHeight)}px)`, 'important');
-  };
-
-  let targetY = window.scrollY;
-  let currentY = window.scrollY;
-  let rafId = null;
-
-  const tick = () => {
-    const maxScroll = getTrueMaxScroll();
-    targetY = Math.min(Math.max(targetY, 0), maxScroll);
-    const diff = targetY - currentY;
-
-    if (Math.abs(diff) < 0.5) {
-      currentY = targetY;
-      window.scrollTo(0, Math.round(currentY));
-      syncThumb();
-      rafId = null;
-      return;
-    }
-
-    currentY += diff * EASE;
-    window.scrollTo(0, Math.round(currentY));
-    syncThumb();
-    rafId = requestAnimationFrame(tick);
-  };
-
-  window.addEventListener('wheel', (e) => {
-    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    e.preventDefault();
-
-    let delta = e.deltaY;
-    if (e.deltaMode === 1) delta *= 32;
-    else if (e.deltaMode === 2) delta *= window.innerHeight;
-
-    const maxScroll = getTrueMaxScroll();
-    if (!rafId) targetY = currentY = Math.min(Math.max(window.scrollY, 0), maxScroll);
-    targetY = Math.min(Math.max(targetY + delta, 0), maxScroll);
-
-    if (!rafId) rafId = requestAnimationFrame(tick);
-  }, { passive: false });
-
-  window.addEventListener('scroll', syncThumb, { passive: true });
-  window.addEventListener('resize', syncThumb);
-  window.addEventListener('load', syncThumb);
-  window.addEventListener('message', (e) => {
-    if (e.data?.type === 'setIframeHeight') setTimeout(syncThumb, 50);
-  });
-
-  const targetEl = document.getElementById('Iframe') || document.querySelector('#about img');
-  if (targetEl) new ResizeObserver(syncThumb).observe(targetEl);
-
-  syncThumb();
-})();
-</script>
-
-
-
-
 <!doctype html>
-<style>
-	/* Hide the native scrollbar's track/thumb styling clashes and style it directly */
-html {
-    /* Firefox */
-    scrollbar-width: thin;
-    scrollbar-color: #33a6ff rgba(255, 255, 255, 0.08);
-}
-
-/* Chrome, Edge, Safari */
-::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-}
-
-::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.08) !important;
-    border-radius: 999px;
-    margin: 4px;
-}
-
-::-webkit-scrollbar-thumb {
-    background: #33a6ff !important;
-    border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: #5cb8ff !important;
-}
-
-/* Mobile: thin edge indicator */
-@media (max-width: 767px) {
-    ::-webkit-scrollbar {
-        width: 2px;
-    }
-    ::-webkit-scrollbar-track {
-        margin: 0;
-        border-radius: 0;
-    }
-}
-</style>
 <html lang="en">
   <head>
-	  <script>
-(() => {
-  if (window.innerWidth > 768) return;
-
-  const style = document.createElement('style');
-  style.textContent = `
-    #custom-scroll-track,
-    #custom-scroll-thumb,
-    .scrollbar,
-    [id*="scroll-track"],
-    [id*="scroll-thumb"] {
-      display: none !important;
-      visibility: hidden !important;
-      opacity: 0 !important;
-      width: 0 !important;
-      pointer-events: none !important;
-    }
-  `;
-  document.head.appendChild(style);
-})();
-</script>
-	  <script>
-(() => {
-  if (window.innerWidth > 768) return;
-
-  // 1. Hide custom & native scrollbars on mobile
-  const style = document.createElement('style');
-  style.textContent = `
-    #custom-scroll-track, #custom-scroll-thumb, .scrollbar {
-      display: none !important;
-    }
-    html, body {
-      overflow-y: auto !important;
-      scrollbar-width: none !important;
-      -ms-overflow-style: none !important;
-    }
-    html::-webkit-scrollbar, body::-webkit-scrollbar {
-      display: none !important;
-    }
-  `;
-  document.head.appendChild(style);
-
-  // 2. Block all desktop wheel/scroll scripts & programmatic scrollTo snapping on mobile
-  const block = (e) => e.stopImmediatePropagation();
-  window.addEventListener('wheel', block, true);
-  window.addEventListener('scroll', block, true);
-  window.scrollTo = () => {};
-})();
-</script>
-	  <link rel="icon" type="image/png" href="./favicon.png" />
-<link rel="apple-touch-icon" href="./favicon.png" />
-      <style>
-		  :root, html { scroll-behavior: auto !important; }
-		  @media screen and (min-width: 751px) {
-  html, body {
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE / legacy Edge */
-    width: 140vw;
-    margin-left: calc(4vw + 15px);
-  }
-
-  html::-webkit-scrollbar,
-  body::-webkit-scrollbar {
-    display: none; /* Chrome, Safari, Edge */
-  }
-}
-          iframe {
-              margin-top:-35px !important;
-			  overflow: hidden !important;
-			  height: 95vh;
-
-          }
-          @media screen and (min-width: 750px) {
-          iframe {
-              margin-left: 10vw;
-              margin-top:-55px !important;
-          }
-          }
-          .scrollbar {
-              position:fixed;
-              height:120vh;
-              width:100vw;
-              background: gray !important;
-              margin-left: 110vw;
-              margin-top:9vh;
-          }
-          /* THUMB STYLING (Inside your track) */
-.scrollbar-thumb {
-    width: 100%;
-    height: 50px; /* Calculated dynamically by JS */
-    background-color: #fff !important;
-    border-radius: 0px;
-    position: absolute;
-    top: 0;
-    left: 0;
-    margin-left: 0%;
-    margin-top:0vh;
-}
-
-.scrollbar-thumb:active {
-    cursor: default;
-}
-      </style>
-      
-      <script>
-		  window.addEventListener('message', (event) => {
-    if (event.data?.type === 'setIframeHeight' && typeof event.data.height === 'number') {
-        document.getElementById('Iframe').style.height = event.data.height - 190 + 'px';
-    }
-});
-	  </script>
-      
-    <script>
-      // This must run AS SOON as possible, even before window.onload
-      if ('scrollRestoration' in history) {
-        history.scrollRestoration = 'manual'
-      }
-
-      window.onload = function () {
-        // 1. Website loaded -> wait 10ms
-        setTimeout(function () {
-          // 2. Goto top
-          window.scrollTo(0, 0)
-          console.log('Scrolled to top')
-
-          // 3. Wait another 10ms -> start removing loader
-          setTimeout(function () {
-            const loader = document.getElementById('preloader')
-
-            // Start fade
-            loader.style.transition = 'opacity 0.5s ease'
-            loader.style.opacity = '0'
-            loader.style.visibility = 'hidden'
-
-            // 4. Final Cleanup (Physical removal)
-            // We wait for the 0.5s fade to finish so it looks smooth
-            setTimeout(function () {
-              loader.style.display = 'none'
-              loader.style.zIndex = '-1'
-              // Ensure hash is set without jumping the page again
-              if (window.location.hash !== '#top') {
-                history.replaceState(null, null, '#top')
-              }
-            }, 500)
-
-            console.log('Loader removing...')
-          }, 10000000)
-        }, 100)
-      }
-
-      // The "Hard Reload" fix for the browser Back button
-      window.addEventListener('pageshow', function (event) {
-        if (event.persisted) {
-          window.location.reload()
-        }
-      })
-    </script>
-    <script>
-      window.addEventListener('pageshow', function (event) {
-        // event.persisted is true if the page is loaded from the cache
-        if (event.persisted) {
-          console.log('Back button detected - forcing hard reload')
-          window.location.reload()
-        }
-      })
-    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Riaan van Wyk | Software Engineer</title>
+
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./favicon.png" />
 
     <!-- Bootstrap CSS -->
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
       rel="stylesheet"
     />
-      
-      <style>
-          
-          @media screen and (max-width: 750px)
-          {
-              html, body {
-                  margin-left: -15px !important;
-                  width: 100vw !important;
-				                overflow: visible !important;
-								
-                  
-              }
-          }
-                  @media screen and (min-width: 751px)
-          {
-              html, body {
 
-				                
-								width: 140vw;
-								margin-left:calc(4vw + 15px);
-                  
-              }
-          }  
-          
-          html, body {
-  overflow-x: hidden !important;
-  max-width: 120%;
-
-}
-body {
-  overflow-x: hidden !important;
-  position: relative;
-
-}
-      @font-face {
-  font-family: "Segoe UI";
-  src: url("https://riaanvanwyk.onrender.com/SEGOEUI.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Segoe UI";
-  src: url("https://riaanvanwyk.onrender.com/Segoe%20UI%20Bold.ttf") format("truetype");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Segoe UI";
-  src: url("https://riaanvanwyk.onrender.com/Segoe%20UI%20Italic.ttf") format("truetype");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Segoe UI";
-  src: url("https://riaanvanwyk.onrender.com/Segoe%20UI%20Bold%20Italic.ttf") format("truetype");
-  font-weight: 700;
-  font-style: italic;
-  font-display: swap;
-}
-
-body {
-  font-family: "Segoe UI", system-ui, sans-serif;
-    margin-left:-14%;
-}
-          @media screen and (max-width: 750px) {
-              body {
-                  margin-left: 0px !important;
-              }
-          }
-          
-          *{font-family: "Segoe UI" !important;}
-      </style>
-      
-	<style>.nav-item {color: rgb(36, 39, 40) !important;} * {line-height: 1.3 !important;}
-	
-	
-	.title {
-	font-size: 2.2em !important;
-	
-	}
-    
-	.btn-img {width: 240px !important;margin-left:-8px !important;height:55px;
-        
-        background: transparent !important;
-        
-        }
-	.subtitle {
-	font-size: 1.5em !important;
-	
-	}
-        
-        @media screen and (max-width: 750px) {
-            .btn123 {
-                display:block;
-            }
-        }
-	
-	.text {
-	font-size: .95em !important;
-	line-height: 1.3 !important;
-	}
-	.fullwimg {width: 100%;aspect-ratio: 16/9;margin-bottom:-15px;}
-	.actual-content {
-	color:#fff;
-	width:180%;
-	text-align: left}
-	body {margin-top: -360px !important;}
-	.site-dynamic {max-width:500px !important;}
-	* {background-color: rgb(36, 39, 40) !important}
-	@media only screen and (min-width: 1000px) {
-	.site-dynamic {margin-top: 80px !important;}
-	}
-	@media only screen and (min-width: 992px) {
-	.site-dynamic {margin-top: 80px !important;}
-	}
-	@media only screen and (max-width: 700px) {
-	
-	video{
-		width: 100% !important;
-	}
-	.actual-content {max-width: 100vw !important;}
-	}
-	</style>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Libre+Baskerville:ital,wght@0,400..700;1,400..700&display=swap"
       rel="stylesheet"
     />
 
     <link rel="stylesheet" href="stylesss.css" />
+
+    <style>
+      @font-face {
+        font-family: "Segoe UI";
+        src: url("https://riaanvanwyk.onrender.com/SEGOEUI.ttf") format("truetype");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Segoe UI";
+        src: url("https://riaanvanwyk.onrender.com/Segoe%20UI%20Bold.ttf") format("truetype");
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Segoe UI";
+        src: url("https://riaanvanwyk.onrender.com/Segoe%20UI%20Italic.ttf") format("truetype");
+        font-weight: 400;
+        font-style: italic;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Segoe UI";
+        src: url("https://riaanvanwyk.onrender.com/Segoe%20UI%20Bold%20Italic.ttf") format("truetype");
+        font-weight: 700;
+        font-style: italic;
+        font-display: swap;
+      }
+
+      :root, html {
+        scroll-behavior: auto !important;
+      }
+
+      html, body {
+        overscroll-behavior: none !important;
+        overflow-x: hidden !important;
+        max-width: 120%;
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+      }
+
+      html::-webkit-scrollbar,
+      body::-webkit-scrollbar {
+        display: none !important;
+      }
+
+      body {
+        font-family: "Segoe UI", system-ui, sans-serif;
+        position: relative;
+        margin-top: -360px !important;
+      }
+
+      * {
+        font-family: "Segoe UI" !important;
+        line-height: 1.3 !important;
+      }
+
+      @media screen and (max-width: 750px) {
+        html, body {
+          margin-left: -15px !important;
+          width: 100vw !important;
+          overflow-y: auto !important;
+        }
+        body {
+          margin-left: 0px !important;
+        }
+        .btn123 {
+          display: block;
+        }
+        iframe {
+          margin-left: 3vw;
+        }
+      }
+
+      @media screen and (min-width: 751px) {
+        html, body {
+          overflow-y: auto !important;
+          width: 140vw;
+          margin-left: calc(4vw + 15px);
+        }
+        iframe {
+          margin-left: 10vw;
+          margin-top: -55px !important;
+        }
+      }
+
+      iframe {
+        margin-top: -35px !important;
+        overflow: hidden !important;
+        height: 95vh;
+        pointer-events: auto !important;
+      }
+
+      iframe:not([src]) {
+        display: none !important;
+      }
+
+      .nav-item {
+        color: rgb(36, 39, 40) !important;
+      }
+
+      .title {
+        font-size: 2.2em !important;
+      }
+
+      .btn-img {
+        width: 240px !important;
+        margin-left: -8px !important;
+        height: 55px;
+        background: transparent !important;
+      }
+
+      .subtitle {
+        font-size: 1.5em !important;
+      }
+
+      .text {
+        font-size: 0.95em !important;
+        line-height: 1.3 !important;
+      }
+
+      .fullwimg {
+        width: 100%;
+        aspect-ratio: 16/9;
+        margin-bottom: -15px;
+      }
+
+      .actual-content {
+        color: #fff;
+        width: 180%;
+        text-align: left;
+      }
+
+      .site-dynamic {
+        max-width: 500px !important;
+      }
+
+      @media only screen and (min-width: 992px) {
+        .site-dynamic {
+          margin-top: 80px !important;
+        }
+      }
+
+      @media only screen and (max-width: 700px) {
+        video {
+          width: 100% !important;
+        }
+        .actual-content {
+          max-width: 100vw !important;
+        }
+      }
+
+      /* Custom Scrollbar (Desktop only) */
+      #custom-scroll-track {
+        position: fixed !important;
+        top: 4px !important;
+        bottom: 4px !important;
+        right: 4px !important;
+        width: 8px !important;
+        background-color: rgba(255, 255, 255, 0.08) !important;
+        border-radius: 999px !important;
+        z-index: 2147483647 !important;
+        display: block !important;
+        transition: width 0.15s ease, background-color 0.15s ease !important;
+      }
+
+      #custom-scroll-track:hover,
+      #custom-scroll-track.dragging {
+        width: 12px !important;
+        background-color: rgba(255, 255, 255, 0.16) !important;
+        cursor: pointer !important;
+      }
+
+      #custom-scroll-thumb {
+        position: absolute !important;
+        top: 0 !important;
+        left: 2px !important;
+        right: 2px;
+        height: 50px !important;
+        background-color: #33a6ff !important;
+        border-radius: 999px !important;
+        cursor: grab !important;
+        user-select: none !important;
+        display: block !important;
+        transition: background-color 0.15s ease !important;
+      }
+
+      #custom-scroll-thumb:hover,
+      #custom-scroll-track.dragging #custom-scroll-thumb {
+        background-color: #66bdff !important;
+      }
+
+      #custom-scroll-track.dragging #custom-scroll-thumb {
+        cursor: grabbing !important;
+      }
+
+      @media (max-width: 768px) {
+        #custom-scroll-track,
+        #custom-scroll-thumb {
+          display: none !important;
+          visibility: hidden !important;
+          opacity: 0 !important;
+          width: 0 !important;
+          pointer-events: none !important;
+        }
+      }
+    </style>
+
+    <script>
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+      }
+
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+          window.location.reload();
+        }
+      });
+
+      window.addEventListener('message', (event) => {
+        if (event.data?.type === 'setIframeHeight' && typeof event.data.height === 'number') {
+          const iframe = document.getElementById('Iframe');
+          if (iframe) iframe.style.height = event.data.height - 190 + 'px';
+        }
+      });
+
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          setTimeout(() => {
+            const loader = document.getElementById('preloader');
+            if (!loader) return;
+            loader.style.transition = 'opacity 0.5s ease';
+            loader.style.opacity = '0';
+            loader.style.visibility = 'hidden';
+            setTimeout(() => {
+              loader.style.display = 'none';
+              loader.style.zIndex = '-1';
+              if (window.location.hash !== '#top') {
+                history.replaceState(null, null, '#top');
+              }
+            }, 500);
+          }, 10000000);
+        }, 100);
+      });
+    </script>
   </head>
 
   <body>
-  <div id='sitew' style='width:100%'>.</div>
+    <div id="sitew" style="width: 100%">.</div>
+
     <div id="top" class="site-dynamic">
       <div class="padder bg-dark">.</div>
-      <nav style='z-index: -100 !important' class="navbar navbar-expand-lg navbar-dark">
-        <div class="container  align-items-center">
-          <!-- Left: Brand -->
-          <a style='color:rgb(36, 39, 40)' class="navbar-brand fw-bold tracking-wide" href="#">
-            RIAAN VAN WYK<br><br><img style='width: 1000px !important;height: 1px !important' src="https://riaanvanwyk.onrender.com/img1.png">
+
+      <nav style="z-index: -100 !important" class="navbar navbar-expand-lg navbar-dark">
+        <div class="container align-items-center">
+          <a style="color: rgb(36, 39, 40)" class="navbar-brand fw-bold tracking-wide" href="#">
+            RIAAN VAN WYK<br /><br />
+            <img
+              style="width: 1000px !important; height: 1px !important"
+              src="https://riaanvanwyk.onrender.com/img1.png"
+              alt=""
+            />
           </a>
 
-          <!-- Mobile toggle -->
           <button
             class="navbar-toggler"
             type="button"
@@ -476,26 +302,15 @@ body {
           >
             <span class="navbar-toggler-icon"></span>
           </button>
-            
-            
 
-          <!-- Center: Nav links -->
-          <div
-            class="collapse navbar-collapse justify-content-center"
-            id="mainNav"
-          >
-            
-          </div>
+          <div class="collapse navbar-collapse justify-content-center" id="mainNav"></div>
 
-          <!-- Right: Button -->
           <a
             href="./downloadcv.html"
             target="_blank"
-			style='margin-left: 1000px !important'
+            style="margin-left: 1000px !important"
             class="header-btn btn btn-md btn-primry px-0 rounded-pill text-uppercase ms-3"
-          >
-            
-          </a>
+          ></a>
         </div>
       </nav>
 
@@ -506,990 +321,369 @@ body {
       <section class="hero-section">
         <div class="container">
           <div class="row align-items-center">
-            <!-- LEFT TEXT -->
-            
-
-            <!-- RIGHT IMAGE -->
-            <div class="col-lg-6 text-center mt-5 mt-lg-0">
-              <div class="scrollbar" id="customScrollbar">
-    <div class="scrollbar-thumb" id="scrollbarThumb"></div>
-  </div>
+            <div class="col-lg-6 text-center mt-5 mt-lg-0"></div>
           </div>
         </div>
       </section>
+
       <div class="padder bg-dark">.</div>
       <div class="padder bg-dark">.</div>
       <div class="padder bg-dark">.</div>
-          
+
       <section id="about" class="about-section bg-dark">
         <div class="container">
           <div class="row align-items-center">
-            <!-- LEFT IMAGE -->
-			
             <div id="imagemain2" class="col-lg-12">
               <img
                 src="./cs50pCert.png"
                 alt="Riaan Van Wyk"
                 class="about-img img-fluid shadow"
-				style='margin-top:-1200px !important;margin-left:-20px !important;display:inline-block !important;'
+                style="margin-top: -1200px !important; margin-left: -20px !important; display: inline-block !important;"
               />
-			  <video  style='margin-top:-300px' width="640" height="0" controls>
-			  <source src="./vid.mp4" type="video/mp4">
-			  Your browser does not support the video tag.
-			</video>
-			
-			
-			
-			<iframe id="Iframe" scrolling="no" style='width:100vw' ></iframe>
-                
-                
-<script>
-(function () {
-    const BASE_ORIGIN = 'https://riaanvanwyk.vercel.app';
+              <video style="margin-top: -300px" width="640" height="0" controls>
+                <source src="./vid.mp4" type="video/mp4" />
+                Your browser does not support the video tag.
+              </video>
 
-    // Everything after the "?", plus a #fragment if there is one
-    let raw = location.search.slice(1) + location.hash;
+              <iframe id="Iframe" scrolling="no" style="width: 100vw"></iframe>
+            </div>
 
-    try {
-        raw = decodeURIComponent(raw);
-    } catch (e) {}
-
-    const frame = document.getElementById('Iframe');
-    const msg = document.getElementById('msg');
-
-    if (!raw) {
-        if (msg) {
-            msg.textContent = 'Usage: p?GraviSim_Presentation.html';
-            msg.hidden = false;
-        }
-        return;
-    }
-
-    // Block dangerous protocols (e.g., javascript:, data:)
-    if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(raw) && !/^https?:\/\//i.test(raw)) {
-        if (msg) {
-            msg.textContent = 'Invalid URL scheme.';
-            msg.hidden = false;
-        }
-        return;
-    }
-
-    // If a full http(s) URL was passed, use it directly; otherwise prepend BASE_ORIGIN
-    let targetUrl;
-    if (/^https?:\/\//i.test(raw)) {
-        targetUrl = raw;
-    } else {
-        const cleanPath = raw.startsWith('/') ? raw : '/' + raw;
-        targetUrl = BASE_ORIGIN + cleanPath;
-    }
-
-    frame.src = targetUrl;
-    frame.hidden = false;
-})();
-</script>
-			
-			
-			
-			
-			
-			</div>
-
-            <!-- RIGHT TEXT -->
             <div class="col-lg-8 text-white">
-              
-
-
-
-              <div class="tech-stack d-flex flex-wrap gap-3">
-
-              </div>
+              <div class="tech-stack d-flex flex-wrap gap-3"></div>
             </div>
           </div>
-          
         </div>
       </section>
-     
+
       <section id="skills" class="skills-section dark-bg text-white">
         <div class="container text-center">
-          <!-- Section Header -->
-          
-         
-          <!-- Skill Cards -->
-          <div class="row g-4">
-            
-
-            <!-- Engineering -->
-            
-          </div>
+          <div class="row g-4"></div>
         </div>
       </section>
-
 
       <section id="portfolio" class="skills-section dark-bg text-white">
         <div class="container text-center">
-          
-         
-        
-          <!-- Skill Cards -->
-          <div class="row g-4">
-            
+          <div class="row g-4"></div>
         </div>
       </section>
 
-
-      <section
-        style="float: left !important"
-        id="contact-section"
-        class="py-0 dark-bg text-white"
-      >
+      <section style="float: left !important" id="contact-section" class="py-0 dark-bg text-white">
         <div class="container" style="max-width: 200vw">
           <div class="text-center mb-5">
-            <h2 class="section-title mb-3 fancy-font">
-              
-            </h2>
-           
+            <h2 class="section-title mb-3 fancy-font"></h2>
           </div>
-
-          
         </div>
       </section>
-      <section
-        class="contact-sider mobi-bot"
-        style="
-          float: left;
-          width: 230px;
-          
-        "
-      >
 
-<script>
-(() => {
-  // 1. Hide native scrollbars everywhere and hide the old off-screen .scrollbar
-  const style = document.createElement('style');
-  style.textContent = `
-    * {
-      -ms-overflow-style: none !important;
-      scrollbar-width: none !important;
-    }
-    *::-webkit-scrollbar {
-      display: none !important;
-    }
-    .scrollbar {
-      display: none !important;
-    }
-    #custom-scroll-track {
-      position: fixed !important;
-      top: 4px !important;
-      bottom: 4px !important;
-      right: 4px !important;
-      width: 8px !important;
-      background-color: rgba(255, 255, 255, 0.08) !important;
-      border-radius: 999px !important;
-      z-index: 2147483647 !important;
-      display: block !important;
-      transition: width 0.15s ease, background-color 0.15s ease !important;
-    }
-    #custom-scroll-track:hover,
-    #custom-scroll-track.dragging {
-      width: 12px !important;
-      background-color: rgba(255, 255, 255, 0.16) !important;
-    }
-    #custom-scroll-thumb {
-      position: absolute !important;
-      top: 0 !important;
-      left: 2px !important;
-      right: 2px;
-      height: 50px !important;
-      background-color: #33a6ff !important;
-      border-radius: 999px !important;
-      cursor: grab !important;
-      user-select: none !important;
-      display: block !important;
-      transition: background-color 0.15s ease !important;
-    }
-    #custom-scroll-thumb:hover,
-    #custom-scroll-track.dragging #custom-scroll-thumb {
-      background-color: #66bdff !important;
-    }
-    #custom-scroll-track.dragging #custom-scroll-thumb {
-      cursor: grabbing !important;
-    }
-	#custom-scroll-track:hover {
-      cursor: pointer !important;
-    }
-  `;
-  document.head.appendChild(style);
-
-  // 2. Create the custom scrollbar track and 50px thumb
-  const track = document.createElement('div');
-  track.id = 'custom-scroll-track';
-
-  const thumb = document.createElement('div');
-  thumb.id = 'custom-scroll-thumb';
-
-  track.appendChild(thumb);
-  document.body.appendChild(track);
-
-  const THUMB_HEIGHT = 50;
-
-  // Measure the EXACT browser max scroll (accounts for body margin-top: -360px)
-  const getMaxScroll = () => {
-    const doc = document.documentElement;
-    // Standard browser max scroll
-    const standardMax = doc.scrollHeight - doc.clientHeight;
-    // Actual visual bottom of the page accounting for negative body margin-top
-    const bodyRect = document.body.getBoundingClientRect();
-    const visualMax = Math.ceil(bodyRect.bottom + window.scrollY - doc.clientHeight);
-    // Use the smaller valid positive bound so negative margins don't inflate maxScroll
-    if (visualMax > 0 && visualMax < standardMax) {
-      return visualMax;
-    }
-    return Math.max(standardMax, 0);
-  };
-
-  // 3. Sync the 50px pill with native scroll position
-  const updateScrollbar = () => {
-    const maxScroll = getMaxScroll();
-
-    if (maxScroll <= 1) {
-      track.style.setProperty('display', 'none', 'important');
-      return;
-    }
-    track.style.setProperty('display', 'block', 'important');
-
-    const trackHeight = track.getBoundingClientRect().height;
-    const scrollTop = window.scrollY || document.documentElement.scrollTop;
-    const scrollRatio = Math.min(Math.max(scrollTop / maxScroll, 0), 1);
-    const thumbTop = scrollRatio * (trackHeight - THUMB_HEIGHT);
-
-    thumb.style.setProperty('height', `${THUMB_HEIGHT}px`, 'important');
-    thumb.style.setProperty('transform', `translateY(${thumbTop}px)`, 'important');
-  };
-
-  // 4. Dragging (mouse + touch)
-  let isDragging = false;
-  let startY = 0;
-  let startScrollY = 0;
-
-  const startDrag = (clientY) => {
-    isDragging = true;
-    startY = clientY;
-    startScrollY = window.scrollY || document.documentElement.scrollTop;
-    track.classList.add('dragging');
-  };
-
-  const moveDrag = (clientY) => {
-    if (!isDragging) return;
-    const deltaY = clientY - startY;
-    const scrollableTrack = track.getBoundingClientRect().height - THUMB_HEIGHT;
-    if (scrollableTrack <= 0) return;
-
-    const maxScroll = getMaxScroll();
-    window.scrollTo(0, startScrollY + (deltaY / scrollableTrack) * maxScroll);
-  };
-
-  const endDrag = () => {
-    if (!isDragging) return;
-    isDragging = false;
-    track.classList.remove('dragging');
-  };
-
-  thumb.addEventListener('mousedown', (e) => { e.preventDefault(); startDrag(e.clientY); });
-  window.addEventListener('mousemove', (e) => moveDrag(e.clientY));
-  window.addEventListener('mouseup', endDrag);
-
-  thumb.addEventListener('touchstart', (e) => { startDrag(e.touches[0].clientY); }, { passive: true });
-  window.addEventListener('touchmove', (e) => { moveDrag(e.touches[0].clientY); }, { passive: true });
-  window.addEventListener('touchend', endDrag);
-
-  // 5. Click track to jump
-  track.addEventListener('mousedown', (e) => {
-    if (e.target === thumb) return;
-    const rect = track.getBoundingClientRect();
-    const clickRatio = Math.min(Math.max((e.clientY - rect.top) / rect.height, 0), 1);
-    window.scrollTo({ top: clickRatio * getMaxScroll(), behavior: 'smooth' });
-  });
-
-  // 6. Recalculate on scroll, resize, and when #Iframe resizes via postMessage
-  window.addEventListener('scroll', updateScrollbar, { passive: true });
-  window.addEventListener('resize', updateScrollbar);
-  window.addEventListener('load', updateScrollbar);
-  window.addEventListener('message', (event) => {
-    if (event.data?.type === 'setIframeHeight') {
-      requestAnimationFrame(updateScrollbar);
-    }
-  });
-  new ResizeObserver(updateScrollbar).observe(document.body);
-
-  updateScrollbar();
-})();
-</script>
-                  <script>
-            document.getElementById('contactForm').addEventListener('submit', function(event) {
-  // Prevent the default browser form submission (the ghost reload)
-  event.preventDefault();
-
-  // Grab the data the user typed into the fields
-  const name = document.getElementById('userName').value;
-  const email = document.getElementById('userEmail').value;
-  const message = document.getElementById('userMessage').value;
-
-let emailBody = `Name: ${name}%0D%0AEmail: ${email}%0D%0AMessage: ${message}`;
-
-  // Redirect the browser to open their mail app instantly
-  window.location.href = "mailto:riaanvwyk@proton.me?subject=&body=" + emailBody;
-});
-          </script>
-
-
-      </section>
-      <script>
-        // Legacy smooth scroll helper (Modified to work seamlessly with native elements)
-        function smoothScrollTo(targetY, duration) {
-          const startY = window.scrollY
-          const distance = targetY - startY
-          const startTime = Date.now()
-
-          function animation() {
-            const now = Date.now()
-            const time = Math.min(1, (now - startTime) / duration)
-
-            // Ease-in-out curve
-            const eased = 0.5 * (1 - Math.cos(Math.PI * time))
-
-            window.scrollTo(0, startY + distance * eased)
-
-            if (time < 1) {
-              requestAnimationFrame(animation)
-            }
-          }
-
-          animation()
-        }
-
-        // Cleaned up navigation targets
-        function portfolio() {
-          const el = document.getElementById('portfolio')
-          if (!el) return
-          smoothScrollTo(el.offsetTop - 10, 600)
-        }
-
-        function skills() {
-          const el = document.getElementById('skills')
-          if (!el) return
-          smoothScrollTo(el.offsetTop - 10, 600)
-        }
-
-        function about() {
-          const el = document.getElementById('about')
-          if (!el) return
-          smoothScrollTo(el.offsetTop - 10, 600)
-        }
-
-        // Both desktop and mobile navbar items now target this unified function safely!
-function contact() {
-  // Change 'contact' or 'contact-s' to 'contact-section'
-  const el = document.getElementById('contact-section')
-  if (!el) return
-
-  const target = el.offsetTop - 10
-
-  // Smooth scroll using your legacy animation
-  smoothScrollTo(target, 600) // 600ms duration
-}
-
-        function contact2() {
-          contact() // Proxies to main contact to preserve layout consistency
-        }
-      </script>
-      <script>
-        // Legacy smooth scroll helper
-        function smoothScrollTo(targetY, duration) {
-          const startY = window.scrollY
-          const distance = targetY - startY
-          const startTime = Date.now()
-
-          function animation() {
-            const now = Date.now()
-            const time = Math.min(1, (now - startTime) / duration)
-
-            // Ease-in-out curve
-            const eased = 0.5 * (1 - Math.cos(Math.PI * time))
-
-            window.scrollTo(0, startY + distance * eased)
-
-            if (time < 1) {
-              requestAnimationFrame(animation)
-            }
-          }
-
-          animation()
-        }
-
-        // Your function using legacy smooth scroll
-        function contact2() {
-          const el = document.getElementById('contact2')
-          if (!el) return
-
-          const target = el.offsetTop + 70
-
-          // Smooth scroll using legacy animation
-          smoothScrollTo(target, 600) // 600ms duration
-        }
-
-        function portfolio() {
-          const el = document.getElementById('portfolio')
-          if (!el) return
-
-          const target = el.offsetTop - 10
-
-          // Smooth scroll using legacy animation
-          smoothScrollTo(target, 600) // 600ms duration
-        }
-
-        function skills() {
-          const el = document.getElementById('skills')
-          if (!el) return
-
-          const target = el.offsetTop - 10
-
-          // Smooth scroll using legacy animation
-          smoothScrollTo(target, 600) // 600ms duration
-        }
-
-        function about() {
-          const el = document.getElementById('about')
-          if (!el) return
-
-          const target = el.offsetTop - 10
-
-          // Smooth scroll using legacy animation
-          smoothScrollTo(target, 600) // 600ms duration
-        }
-
-function contact() {
-  // Change 'contact' or 'contact-s' to 'contact-section'
-  const el = document.getElementById('contact-section')
-  if (!el) return
-
-  const target = el.offsetTop - 10
-
-  // Smooth scroll using your legacy animation
-  smoothScrollTo(target, 600) // 600ms duration
-}
-      </script>
-      </div>
-    </section>
-      
-
-      <!-- Bootstrap JS -->
-      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+      <section class="contact-sider mobi-bot" style="float: left; width: 230px"></section>
     </div>
-  </body>
-  <div
-    id="preloader"
-    class="d-flex justify-content-center align-items-center top-0 start-0 w-100 py-4 "
-    style="z-index: 9999;background: rgb(36, 39, 40) !important;"
-       
-  >
+
+    <div
+      id="preloader"
+      class="d-flex justify-content-center align-items-center top-0 start-0 w-100 py-4"
+      style="z-index: 9999; background: rgb(36, 39, 40) !important;"
+    ></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- 1. Iframe URL Loader -->
     <script>
-	console.log(document.getElementById('imagemain').clientWidth)
-	console.log(document.getElementById('sitew').clientWidth)
-	
-	setInterval(() => {
-    const img = document.getElementById('imagemain');
-    const site = document.getElementById('sitew');
-	if (site.clientWidth > 700) {
-    img.style.marginLeft = ((site.clientWidth - img.clientWidth) / 2)*1.05-100 + "px";
-	} else {
-	img.style.marginLeft = ((site.clientWidth - img.clientWidth) / 2)*1.05 + "px";
-	}
-}, 1);
-	</script>
-  </div>
+      (function () {
+        const BASE_ORIGIN = 'https://riaanvanwyk.vercel.app';
+        let raw = location.search.slice(1) + location.hash;
 
-	<style>
-		@media screen and (max-width: 750px) {
-          iframe {
-              margin-left: 3vw;
-              
+        try {
+          raw = decodeURIComponent(raw);
+        } catch (e) {}
+
+        const frame = document.getElementById('Iframe');
+        const msg = document.getElementById('msg');
+
+        if (!raw) {
+          if (msg) {
+            msg.textContent = 'Usage: p?GraviSim_Presentation.html';
+            msg.hidden = false;
           }
-	</style>
-				
+          return;
+        }
+
+        if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(raw) && !/^https?:\/\//i.test(raw)) {
+          if (msg) {
+            msg.textContent = 'Invalid URL scheme.';
+            msg.hidden = false;
+          }
+          return;
+        }
+
+        let targetUrl;
+        if (/^https?:\/\//i.test(raw)) {
+          targetUrl = raw;
+        } else {
+          const cleanPath = raw.startsWith('/') ? raw : '/' + raw;
+          targetUrl = BASE_ORIGIN + cleanPath;
+        }
+
+        frame.src = targetUrl;
+        frame.hidden = false;
+      })();
+    </script>
+
+    <!-- 2. Unified Smooth Scroll & Custom Scrollbar (No Overscroll) -->
+    <script>
+      (() => {
+        if (window.innerWidth <= 768) return;
+
+        const EASE = 0.12;
+        const THUMB_HEIGHT = 50;
+
+        const track = document.createElement('div');
+        track.id = 'custom-scroll-track';
+        const thumb = document.createElement('div');
+        thumb.id = 'custom-scroll-thumb';
+        track.appendChild(thumb);
+        document.body.appendChild(track);
+
+        const getMaxScroll = () => {
+          const iframe = document.getElementById('Iframe');
+          const img = document.querySelector('#about img');
+          const target = iframe && iframe.getAttribute('src') ? iframe : (img || document.getElementById('about'));
+          if (target) {
+            const bottom = target.getBoundingClientRect().bottom + window.scrollY;
+            return Math.max(0, Math.ceil(bottom - window.innerHeight));
+          }
+          return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        };
+
+        const syncThumb = () => {
+          const maxScroll = getMaxScroll();
+          if (maxScroll <= 1) {
+            track.style.setProperty('display', 'none', 'important');
+            return;
+          }
+          track.style.setProperty('display', 'block', 'important');
+          const trackHeight = track.getBoundingClientRect().height;
+          const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+          thumb.style.setProperty('height', `${THUMB_HEIGHT}px`, 'important');
+          thumb.style.setProperty('transform', `translateY(${ratio * (trackHeight - THUMB_HEIGHT)}px)`, 'important');
+        };
+
+        let targetY = window.scrollY;
+        let currentY = window.scrollY;
+        let rafId = null;
+
+        const tick = () => {
+          const maxScroll = getMaxScroll();
+          targetY = Math.min(Math.max(targetY, 0), maxScroll);
+          const diff = targetY - currentY;
+
+          if (Math.abs(diff) < 0.5) {
+            currentY = targetY;
+            window.scrollTo(0, Math.round(currentY));
+            syncThumb();
+            rafId = null;
+            return;
+          }
+
+          currentY += diff * EASE;
+          window.scrollTo(0, Math.round(currentY));
+          syncThumb();
+          rafId = requestAnimationFrame(tick);
+        };
+
+        window.addEventListener(
+          'wheel',
+          (e) => {
+            if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+            e.preventDefault();
+
+            let delta = e.deltaY;
+            if (e.deltaMode === 1) delta *= 32;
+            else if (e.deltaMode === 2) delta *= window.innerHeight;
+
+            const maxScroll = getMaxScroll();
+            if (!rafId) targetY = currentY = Math.min(Math.max(window.scrollY, 0), maxScroll);
+            targetY = Math.min(Math.max(targetY + delta, 0), maxScroll);
+
+            if (!rafId) rafId = requestAnimationFrame(tick);
+          },
+          { passive: false }
+        );
+
+        // Dragging
+        let isDragging = false;
+        let startY = 0;
+        let startScrollY = 0;
+
+        const startDrag = (clientY) => {
+          isDragging = true;
+          startY = clientY;
+          startScrollY = window.scrollY;
+          track.classList.add('dragging');
+        };
+
+        const moveDrag = (clientY) => {
+          if (!isDragging) return;
+          const scrollableTrack = track.getBoundingClientRect().height - THUMB_HEIGHT;
+          if (scrollableTrack <= 0) return;
+          const maxScroll = getMaxScroll();
+          const next = Math.min(Math.max(startScrollY + ((clientY - startY) / scrollableTrack) * maxScroll, 0), maxScroll);
+          targetY = currentY = next;
+          window.scrollTo(0, Math.round(next));
+          syncThumb();
+        };
+
+        const endDrag = () => {
+          if (!isDragging) return;
+          isDragging = false;
+          track.classList.remove('dragging');
+        };
+
+        thumb.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          startDrag(e.clientY);
+        });
+        window.addEventListener('mousemove', (e) => moveDrag(e.clientY));
+        window.addEventListener('mouseup', endDrag);
+
+        // Click track to jump
+        track.addEventListener('mousedown', (e) => {
+          if (e.target === thumb) return;
+          const rect = track.getBoundingClientRect();
+          const clickRatio = Math.min(Math.max((e.clientY - rect.top) / rect.height, 0), 1);
+          targetY = clickRatio * getMaxScroll();
+          if (!rafId) {
+            currentY = window.scrollY;
+            rafId = requestAnimationFrame(tick);
+          }
+        });
+
+        window.addEventListener('scroll', syncThumb, { passive: true });
+        window.addEventListener('resize', syncThumb);
+        window.addEventListener('load', syncThumb);
+        window.addEventListener('message', (e) => {
+          if (e.data?.type === 'setIframeHeight') setTimeout(syncThumb, 50);
+        });
+
+        const targetEl = document.getElementById('Iframe') || document.querySelector('#about img');
+        if (targetEl) new ResizeObserver(syncThumb).observe(targetEl);
+
+        syncThumb();
+      })();
+    </script>
+
+    <!-- 3. Lightbox Overlay -->
+    <script>
+      (() => {
+        const overlay = document.createElement('div');
+        overlay.id = 'viewer-lightbox';
+        overlay.style.cssText = `
+          display: none;
+          position: fixed;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.88);
+          z-index: 2147483647;
+          justify-content: center;
+          align-items: center;
+          cursor: zoom-out;
+          padding: 24px;
+          opacity: 0;
+          transition: opacity 0.2s ease;
+        `;
+
+        const img = document.createElement('img');
+        img.style.cssText = `
+          max-width: 90vw;
+          max-height: 90vh;
+          border-radius: 8px;
+          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+          object-fit: contain;
+          transform: scale(0.96);
+          transition: transform 0.2s ease;
+        `;
+
+        overlay.appendChild(img);
+        document.body.appendChild(overlay);
+
+        const closeViewerLightbox = () => {
+          overlay.style.opacity = '0';
+          img.style.transform = 'scale(0.96)';
+          setTimeout(() => {
+            overlay.style.display = 'none';
+            img.src = '';
+          }, 200);
+        };
+
+        overlay.addEventListener('click', closeViewerLightbox);
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && overlay.style.display === 'flex') closeViewerLightbox();
+        });
+
+        window.addEventListener('message', (e) => {
+          if (e.data?.type === 'openLightbox' && typeof e.data.src === 'string') {
+            img.src = e.data.src;
+            overlay.style.display = 'flex';
+            requestAnimationFrame(() => {
+              overlay.style.opacity = '1';
+              img.style.transform = 'scale(1)';
+            });
+          }
+        });
+      })();
+    </script>
+
+    <!-- 4. Navigation Helpers & Contact Form -->
+    <script>
+      function smoothScrollTo(targetY, duration) {
+        const startY = window.scrollY;
+        const distance = targetY - startY;
+        const startTime = Date.now();
+
+        function animation() {
+          const time = Math.min(1, (Date.now() - startTime) / duration);
+          const eased = 0.5 * (1 - Math.cos(Math.PI * time));
+          window.scrollTo(0, startY + distance * eased);
+          if (time < 1) requestAnimationFrame(animation);
+        }
+
+        animation();
+      }
+
+      function portfolio() {
+        const el = document.getElementById('portfolio');
+        if (el) smoothScrollTo(el.offsetTop - 10, 600);
+      }
+
+      function skills() {
+        const el = document.getElementById('skills');
+        if (el) smoothScrollTo(el.offsetTop - 10, 600);
+      }
+
+      function about() {
+        const el = document.getElementById('about');
+        if (el) smoothScrollTo(el.offsetTop - 10, 600);
+      }
+
+      function contact() {
+        const el = document.getElementById('contact-section');
+        if (el) smoothScrollTo(el.offsetTop - 10, 600);
+      }
+
+      function contact2() {
+        contact();
+      }
+
+      const contactForm = document.getElementById('contactForm');
+      if (contactForm) {
+        contactForm.addEventListener('submit', function (event) {
+          event.preventDefault();
+          const name = document.getElementById('userName')?.value || '';
+          const email = document.getElementById('userEmail')?.value || '';
+          const message = document.getElementById('userMessage')?.value || '';
+          const emailBody = `Name: ${name}%0D%0AEmail: ${email}%0D%0AMessage: ${message}`;
+          window.location.href = 'mailto:riaanvwyk@proton.me?subject=&body=' + emailBody;
+        });
+      }
+    </script>
+  </body>
 </html>
-
-
-
-<link rel="icon" type="image/png" href="./favicon.png" />
-<link rel="apple-touch-icon" href="./favicon.png" />
-<script>
-(() => {
-  const EASE = 0.12;
-
-  const fixStyle = document.createElement('style');
-  fixStyle.textContent = `
-    html, body { overscroll-behavior: none !important; }
-    #Iframe { pointer-events: auto !important; }
-    #Iframe:not([src]) { display: none !important; }
-    .scrollbar { display: none !important; }
-  `;
-  document.head.appendChild(fixStyle);
-
-  const getTrueMaxScroll = () => {
-    const iframe = document.getElementById('Iframe');
-    const img = document.querySelector('#about img');
-    const target = (iframe && iframe.getAttribute('src')) ? iframe : (img || document.getElementById('about'));
-    if (target) {
-      const bottom = target.getBoundingClientRect().bottom + window.scrollY;
-      return Math.max(0, Math.ceil(bottom - window.innerHeight));
-    }
-    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  };
-
-  const syncThumb = () => {
-    const maxScroll = getTrueMaxScroll();
-    const track = document.getElementById('custom-scroll-track');
-    const thumb = document.getElementById('custom-scroll-thumb');
-    if (!track || !thumb) return;
-
-    if (maxScroll <= 1) {
-      track.style.setProperty('display', 'none', 'important');
-      return;
-    }
-
-    track.style.setProperty('display', 'block', 'important');
-    const trackHeight = track.getBoundingClientRect().height;
-    const thumbHeight = thumb.getBoundingClientRect().height || 50;
-    const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
-    thumb.style.setProperty('transform', `translateY(${ratio * (trackHeight - thumbHeight)}px)`, 'important');
-  };
-
-  let targetY = window.scrollY;
-  let currentY = window.scrollY;
-  let rafId = null;
-
-  const tick = () => {
-    const maxScroll = getTrueMaxScroll();
-    targetY = Math.min(Math.max(targetY, 0), maxScroll);
-    const diff = targetY - currentY;
-
-    if (Math.abs(diff) < 0.5) {
-      currentY = targetY;
-      window.scrollTo(0, Math.round(currentY));
-      syncThumb();
-      rafId = null;
-      return;
-    }
-
-    currentY += diff * EASE;
-    window.scrollTo(0, Math.round(currentY));
-    syncThumb();
-    rafId = requestAnimationFrame(tick);
-  };
-
-  window.addEventListener('wheel', (e) => {
-    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    e.preventDefault();
-
-    let delta = e.deltaY;
-    if (e.deltaMode === 1) delta *= 32;
-    else if (e.deltaMode === 2) delta *= window.innerHeight;
-
-    const maxScroll = getTrueMaxScroll();
-    if (!rafId) targetY = currentY = Math.min(Math.max(window.scrollY, 0), maxScroll);
-    targetY = Math.min(Math.max(targetY + delta, 0), maxScroll);
-
-    if (!rafId) rafId = requestAnimationFrame(tick);
-  }, { passive: false });
-
-  window.addEventListener('scroll', syncThumb, { passive: true });
-  window.addEventListener('resize', syncThumb);
-  window.addEventListener('load', syncThumb);
-  window.addEventListener('message', (e) => {
-    if (e.data?.type === 'setIframeHeight') setTimeout(syncThumb, 50);
-  });
-
-  const targetEl = document.getElementById('Iframe') || document.querySelector('#about img');
-  if (targetEl) new ResizeObserver(syncThumb).observe(targetEl);
-
-  syncThumb();
-})();
-</script>
-<script>
-(() => {
-  const EASE = 0.12;
-
-  // 1. Hide empty #Iframe if no src was loaded, and prevent wheel trapping
-  const fixStyle = document.createElement('style');
-  fixStyle.textContent = `
-    #Iframe { pointer-events: auto !important; }
-    #Iframe:not([src]) { display: none !important; }
-    .scrollbar { display: none !important; }
-  `;
-  document.head.appendChild(fixStyle);
-
-  // 2. Find the actual bottom of the visible 9:16 image/iframe (ignoring negative-margin ghost height)
-  const getTrueMaxScroll = () => {
-    const iframe = document.getElementById('Iframe');
-    const img = document.querySelector('#about img');
-    const target = (iframe && iframe.getAttribute('src')) ? iframe : (img || document.getElementById('about'));
-    if (target) {
-      const bottom = target.getBoundingClientRect().bottom + window.scrollY;
-      return Math.max(0, Math.ceil(bottom - window.innerHeight));
-    }
-    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  };
-
-  // 3. Clamp scroll position and sync the custom blue scrollbar thumb
-  const isTouch = window.matchMedia('(pointer: coarse)').matches;
-
-  // 3. Clamp scroll position and sync the custom blue scrollbar thumb
-  const clampAndSync = () => {
-    const maxScroll = getTrueMaxScroll();
-
-    // Only clamp on desktop; let mobile use native smooth rubber-band overscroll
-    if (!isTouch && window.scrollY > maxScroll) {
-      window.scrollTo(0, maxScroll);
-    }
-
-    const track = document.getElementById('custom-scroll-track');
-    const thumb = document.getElementById('custom-scroll-thumb');
-    if (!track || !thumb) return;
-
-    if (maxScroll <= 1) {
-      track.style.setProperty('display', 'none', 'important');
-      return;
-    }
-
-    track.style.setProperty('display', 'block', 'important');
-    const trackHeight = track.getBoundingClientRect().height;
-    const thumbHeight = thumb.getBoundingClientRect().height || 50;
-    const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
-    thumb.style.setProperty('transform', `translateY(${ratio * (trackHeight - thumbHeight)}px)`, 'important');
-  };
-
-  // 4. Smooth wheel scroll strictly clamped to the bottom of the 9:16 image
-  let targetY = window.scrollY;
-  let currentY = window.scrollY;
-  let rafId = null;
-
-  const tick = () => {
-    const maxScroll = getTrueMaxScroll();
-    targetY = Math.min(Math.max(targetY, 0), maxScroll);
-
-    const diff = targetY - currentY;
-
-    if (Math.abs(diff) < 0.5) {
-      currentY = targetY;
-      window.scrollTo(0, Math.round(currentY));
-      clampAndSync();
-      rafId = null;
-      return;
-    }
-
-    currentY += diff * EASE;
-    window.scrollTo(0, Math.round(currentY));
-    clampAndSync();
-    rafId = requestAnimationFrame(tick);
-  };
-
-  window.addEventListener('wheel', (e) => {
-    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    e.preventDefault();
-
-    let delta = e.deltaY;
-    if (e.deltaMode === 1) delta *= 32;
-    else if (e.deltaMode === 2) delta *= window.innerHeight;
-
-    if (!rafId) targetY = currentY = window.scrollY;
-    const maxScroll = getTrueMaxScroll();
-    targetY = Math.min(Math.max(targetY + delta, 0), maxScroll);
-
-    if (!rafId) rafId = requestAnimationFrame(tick);
-  }, { passive: false });
-
-  window.addEventListener('wheel', (e) => {
-    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    e.preventDefault();
-
-    let delta = e.deltaY;
-    if (e.deltaMode === 1) delta *= 32;
-    else if (e.deltaMode === 2) delta *= window.innerHeight;
-
-    if (!rafId) targetY = currentY = window.scrollY;
-    const maxScroll = getTrueMaxScroll();
-const nextY = targetY + delta;
-if (nextY > maxScroll) {
-  targetY = Math.min(maxScroll, 100000);
-} else if (nextY < 0) {
-  targetY = nextY;
-} else {
-  targetY = nextY;
-}
-    if (!rafId) rafId = requestAnimationFrame(tick);
-  }, { passive: false });
-
-  // Re-sync whenever image/iframe loads, resizes, or scrolls via drag
-  window.addEventListener('scroll', clampAndSync, { passive: true });
-  window.addEventListener('resize', clampAndSync);
-  window.addEventListener('load', clampAndSync);
-  window.addEventListener('message', (e) => {
-    if (e.data?.type === 'setIframeHeight') setTimeout(clampAndSync, 50);
-  });
-
-  const targetEl = document.getElementById('Iframe') || document.querySelector('#about img');
-  if (targetEl) new ResizeObserver(clampAndSync).observe(targetEl);
-
-  clampAndSync();
-})();
-</script>
-
-
-<script>
-(() => {
-  // Create a true viewport-fixed lightbox overlay on the top-level Viewer page
-  const overlay = document.createElement('div');
-  overlay.id = 'viewer-lightbox';
-  overlay.style.cssText = `
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.88);
-    z-index: 2147483647;
-    justify-content: center;
-    align-items: center;
-    cursor: zoom-out;
-    padding: 24px;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-  `;
-
-  const img = document.createElement('img');
-  img.style.cssText = `
-    max-width: 90vw;
-    max-height: 90vh;
-    border-radius: 8px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
-    object-fit: contain;
-    transform: scale(0.96);
-    transition: transform 0.2s ease;
-  `;
-
-  overlay.appendChild(img);
-  document.body.appendChild(overlay);
-
-  const closeViewerLightbox = () => {
-    overlay.style.opacity = '0';
-    img.style.transform = 'scale(0.96)';
-    setTimeout(() => {
-      overlay.style.display = 'none';
-      img.src = '';
-    }, 200);
-  };
-
-  overlay.addEventListener('click', closeViewerLightbox);
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && overlay.style.display === 'flex') closeViewerLightbox();
-  });
-
-  // Listen for openLightbox requests from inside #Iframe
-  window.addEventListener('message', (e) => {
-    if (e.data?.type === 'openLightbox' && typeof e.data.src === 'string') {
-      img.src = e.data.src;
-      overlay.style.display = 'flex';
-      requestAnimationFrame(() => {
-        overlay.style.opacity = '1';
-        img.style.transform = 'scale(1)';
-      });
-    }
-  });
-})();
-</script>
-<script>
-(() => {
-  if (window.innerWidth > 768) return;
-
-  // 1. Hide custom & native scrollbars on mobile
-  const style = document.createElement('style');
-  style.textContent = `
-    #custom-scroll-track, #custom-scroll-thumb, .scrollbar {
-      display: none !important;
-    }
-    html, body {
-      overflow-y: auto !important;
-      scrollbar-width: none !important;
-      -ms-overflow-style: none !important;
-    }
-    html::-webkit-scrollbar, body::-webkit-scrollbar {
-      display: none !important;
-    }
-  `;
-  document.head.appendChild(style);
-
-  // 2. Block all desktop wheel/scroll scripts & programmatic scrollTo snapping on mobile
-  const block = (e) => e.stopImmediatePropagation();
-  window.addEventListener('wheel', block, true);
-  window.addEventListener('scroll', block, true);
-  window.scrollTo = () => {};
-})();
-</script>
-<script>
-(() => {
-  if (window.innerWidth > 768) return;
-
-  const style = document.createElement('style');
-  style.textContent = `
-    #custom-scroll-track,
-    #custom-scroll-thumb,
-    .scrollbar,
-    [id*="scroll-track"],
-    [id*="scroll-thumb"] {
-      display: none !important;
-      visibility: hidden !important;
-      opacity: 0 !important;
-      width: 0 !important;
-      pointer-events: none !important;
-    }
-  `;
-  document.head.appendChild(style);
-})();
-</script>
-<script>
-(() => {
-  const EASE = 0.12;
-
-  const fixStyle = document.createElement('style');
-  fixStyle.textContent = `
-    html, body { overscroll-behavior: none !important; }
-    #Iframe { pointer-events: auto !important; }
-    #Iframe:not([src]) { display: none !important; }
-    .scrollbar { display: none !important; }
-  `;
-  document.head.appendChild(fixStyle);
-
-  const getTrueMaxScroll = () => {
-    const iframe = document.getElementById('Iframe');
-    const img = document.querySelector('#about img');
-    const target = (iframe && iframe.getAttribute('src')) ? iframe : (img || document.getElementById('about'));
-    if (target) {
-      const bottom = target.getBoundingClientRect().bottom + window.scrollY;
-      return Math.max(0, Math.ceil(bottom - window.innerHeight));
-    }
-    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  };
-
-  const syncThumb = () => {
-    const maxScroll = getTrueMaxScroll();
-    const track = document.getElementById('custom-scroll-track');
-    const thumb = document.getElementById('custom-scroll-thumb');
-    if (!track || !thumb) return;
-
-    if (maxScroll <= 1) {
-      track.style.setProperty('display', 'none', 'important');
-      return;
-    }
-
-    track.style.setProperty('display', 'block', 'important');
-    const trackHeight = track.getBoundingClientRect().height;
-    const thumbHeight = thumb.getBoundingClientRect().height || 50;
-    const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
-    thumb.style.setProperty('transform', `translateY(${ratio * (trackHeight - thumbHeight)}px)`, 'important');
-  };
-
-  let targetY = window.scrollY;
-  let currentY = window.scrollY;
-  let rafId = null;
-
-  const tick = () => {
-    const maxScroll = getTrueMaxScroll();
-    targetY = Math.min(Math.max(targetY, 0), maxScroll);
-    const diff = targetY - currentY;
-
-    if (Math.abs(diff) < 0.5) {
-      currentY = targetY;
-      window.scrollTo(0, Math.round(currentY));
-      syncThumb();
-      rafId = null;
-      return;
-    }
-
-    currentY += diff * EASE;
-    window.scrollTo(0, Math.round(currentY));
-    syncThumb();
-    rafId = requestAnimationFrame(tick);
-  };
-
-  window.addEventListener('wheel', (e) => {
-    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    e.preventDefault();
-
-    let delta = e.deltaY;
-    if (e.deltaMode === 1) delta *= 32;
-    else if (e.deltaMode === 2) delta *= window.innerHeight;
-
-    const maxScroll = getTrueMaxScroll();
-    if (!rafId) targetY = currentY = Math.min(Math.max(window.scrollY, 0), maxScroll);
-    targetY = Math.min(Math.max(targetY + delta, 0), maxScroll);
-
-    if (!rafId) rafId = requestAnimationFrame(tick);
-  }, { passive: false });
-
-  window.addEventListener('scroll', syncThumb, { passive: true });
-  window.addEventListener('resize', syncThumb);
-  window.addEventListener('load', syncThumb);
-  window.addEventListener('message', (e) => {
-    if (e.data?.type === 'setIframeHeight') setTimeout(syncThumb, 50);
-  });
-
-  const targetEl = document.getElementById('Iframe') || document.querySelector('#about img');
-  if (targetEl) new ResizeObserver(syncThumb).observe(targetEl);
-
-  syncThumb();
-})();
-</script>
-<script>
-(() => {
-  const dedupe = () => {
-    // 1. Remove duplicate custom scrollbar tracks/thumbs (keep only the first one)
-    const tracks = document.querySelectorAll('#custom-scroll-track');
-    for (let i = 1; i < tracks.length; i++) tracks[i].remove();
-
-    const thumbs = document.querySelectorAll('#custom-scroll-thumb');
-    for (let i = 1; i < thumbs.length; i++) thumbs[i].remove();
-
-    // 2. Remove duplicate lightbox overlays (keep only the first one)
-    const lightboxes = document.querySelectorAll('#viewer-lightbox');
-    for (let i = 1; i < lightboxes.length; i++) lightboxes[i].remove();
-
-    // 3. Remove duplicate <link rel="icon"> and <link rel="apple-touch-icon">
-    ['link[rel="icon"]', 'link[rel="apple-touch-icon"]'].forEach((selector) => {
-      const seen = new Set();
-      document.querySelectorAll(selector).forEach((el) => {
-        const key = el.getAttribute('href') || '';
-        if (seen.has(key)) el.remove();
-        else seen.add(key);
-      });
-    });
-
-    // 4. Remove duplicate identical <style> blocks
-    const seenStyles = new Set();
-    document.querySelectorAll('style').forEach((styleEl) => {
-      const css = styleEl.textContent.replace(/\s+/g, ' ').trim();
-      if (!css) return;
-      if (seenStyles.has(css)) styleEl.remove();
-      else seenStyles.add(css);
-    });
-
-    // 5. Remove duplicate legacy .scrollbar elements if the custom track is present
-    if (document.getElementById('custom-scroll-track')) {
-      document.querySelectorAll('.scrollbar').forEach((el) => el.remove());
-    }
-  };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', dedupe, { once: true });
-  } else {
-    dedupe();
-  }
-})();
-</script>
