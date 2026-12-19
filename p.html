@@ -71,7 +71,7 @@
       }
 
       body {
-        margin-left: calc(-10vw - 90px) !important;
+        margin-left: calc(-11vw - 90px) !important;
       }
 
       html::-webkit-scrollbar,
@@ -691,3 +691,77 @@
     </script>
   </body>
 </html>
+<script>
+(() => {
+  if (window.innerWidth <= 768) return;
+
+  const EASE = 0.14;
+  let targetY = window.scrollY;
+  let currentY = window.scrollY;
+  let rafId = null;
+
+  const getMaxScroll = () => {
+    const doc = document.documentElement;
+    const body = document.body;
+    const scrollMax = Math.max(
+      doc.scrollHeight,
+      body.scrollHeight,
+      doc.offsetHeight,
+      body.offsetHeight
+    ) - window.innerHeight;
+    return Math.max(0, Math.ceil(scrollMax));
+  };
+
+  const syncThumb = () => {
+    const maxScroll = getMaxScroll();
+    const track = document.getElementById('custom-scroll-track');
+    const thumb = document.getElementById('custom-scroll-thumb');
+    if (!track || !thumb || maxScroll <= 1) return;
+
+    const trackHeight = track.getBoundingClientRect().height;
+    const thumbHeight = thumb.getBoundingClientRect().height || 50;
+    const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+    thumb.style.setProperty('transform', `translateY(${ratio * (trackHeight - thumbHeight)}px)`, 'important');
+  };
+
+  const tick = () => {
+    const maxScroll = getMaxScroll();
+    targetY = Math.min(Math.max(targetY, 0), maxScroll);
+    const diff = targetY - currentY;
+
+    if (Math.abs(diff) < 0.5) {
+      currentY = targetY;
+      window.scrollTo(0, Math.round(currentY));
+      syncThumb();
+      rafId = null;
+      return;
+    }
+
+    currentY += diff * EASE;
+    window.scrollTo(0, Math.round(currentY));
+    syncThumb();
+    rafId = requestAnimationFrame(tick);
+  };
+
+  // Capture phase overrides any previous wheel listener on window
+  window.addEventListener(
+    'wheel',
+    (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      let delta = e.deltaY;
+      if (e.deltaMode === 1) delta *= 32;
+      else if (e.deltaMode === 2) delta *= window.innerHeight;
+
+      const maxScroll = getMaxScroll();
+      if (!rafId) targetY = currentY = Math.min(Math.max(window.scrollY, 0), maxScroll);
+      targetY = Math.min(Math.max(targetY + delta, 0), maxScroll);
+
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    },
+    { capture: true, passive: false }
+  );
+})();
+</script>
