@@ -369,37 +369,39 @@
     </div>
 
     <script>
-      const lightbox = document.getElementById('lightbox');
-      const lightboxImg = document.getElementById('lightboxImg');
-      const closeBtn = document.getElementById('lightboxClose');
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const closeBtn = document.getElementById('lightboxClose');
 
-      function openLightbox(src, alt) {
-        lightboxImg.src = src;
-        lightboxImg.alt = alt || '';
-        lightbox.classList.add('open');
-        document.body.style.overflow = 'hidden';
-      }
+  function openLightbox(src, alt, clickedImg) {
+    lightboxImg.src = src;
+    lightboxImg.alt = alt || '';
+    const rect = clickedImg.getBoundingClientRect();
+    // Position the image near the clicked thumbnail instead of the middle of the giant iframe
+    lightbox.style.alignItems = 'flex-start';
+    lightboxImg.style.marginTop = Math.max(20, rect.top) + 'px';
+    lightbox.classList.add('open');
+  }
 
-      function closeLightbox() {
-        lightbox.classList.remove('open');
-        lightboxImg.src = '';
-        document.body.style.overflow = '';
-      }
+  function closeLightbox() {
+    lightbox.classList.remove('open');
+    lightboxImg.src = '';
+  }
 
-      document.querySelectorAll('.gallery img').forEach((img) => {
-        img.addEventListener('click', () => openLightbox(img.src, img.alt));
-      });
+  document.querySelectorAll('.gallery img').forEach((img) => {
+    img.addEventListener('click', () => openLightbox(img.src, img.alt, img));
+  });
 
-      closeBtn.addEventListener('click', closeLightbox);
-      lightbox.addEventListener('click', (e) => {
-        if (e.target === lightbox) closeLightbox();
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && lightbox.classList.contains('open')) {
-          closeLightbox();
-        }
-      });
-    </script>
+  closeBtn.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && lightbox.classList.contains('open')) {
+      closeLightbox();
+    }
+  });
+</script>
   </body>
 </html>
 <script>
