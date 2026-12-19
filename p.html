@@ -769,48 +769,74 @@
 (() => {
   if (window.innerWidth <= 768) return;
 
+  const iframe = document.getElementById('Iframe');
+
+  const scrollParentBy = (deltaY, deltaMode) => {
+    const track = document.getElementById('custom-scroll-track');
+    const thumb = document.getElementById('custom-scroll-thumb');
+    if (!track || !thumb) return;
+
+    const trackHeight = track.getBoundingClientRect().height;
+    const thumbHeight = thumb.getBoundingClientRect().height || 50;
+    const maxThumbTop = trackHeight - thumbHeight;
+    if (maxThumbTop <= 0) return;
+
+    let delta = deltaY;
+    if (deltaMode === 1) delta *= 32;
+    else if (deltaMode === 2) delta *= window.innerHeight;
+
+    const currentTransform = getComputedStyle(thumb).transform;
+    const currentTop =
+      currentTransform && currentTransform !== 'none'
+        ? new DOMMatrix(currentTransform).m42
+        : 0;
+
+    const nextTop = Math.min(Math.max(currentTop + delta * 0.25, 0), maxThumbTop);
+    const ratio = nextTop / maxThumbTop;
+
+    thumb.style.setProperty('transform', `translateY(${nextTop}px)`, 'important');
+
+    const maxScroll = Math.max(
+      0,
+      (document.scrollingElement || document.documentElement).scrollHeight - window.innerHeight
+    );
+    window.scrollTo(0, Math.round(ratio * maxScroll));
+  };
+
+  // Listen on the parent page
   window.addEventListener(
     'wheel',
     (e) => {
       if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
-
-      const track = document.getElementById('custom-scroll-track');
-      const thumb = document.getElementById('custom-scroll-thumb');
-      if (!track || !thumb) return;
-
-      const trackHeight = track.getBoundingClientRect().height;
-      const thumbHeight = thumb.getBoundingClientRect().height || 50;
-      const maxThumbTop = trackHeight - thumbHeight;
-      if (maxThumbTop <= 0) return;
-
-      // Read current thumb position from its transform matrix
-      const currentTransform = getComputedStyle(thumb).transform;
-      const currentTop =
-        currentTransform && currentTransform !== 'none'
-          ? new DOMMatrix(currentTransform).m42
-          : 0;
-
-      // Convert wheel delta into thumb movement, clamped 0% to 100%
-      let delta = e.deltaY;
-      if (e.deltaMode === 1) delta *= 32;
-      else if (e.deltaMode === 2) delta *= window.innerHeight;
-
-      const nextTop = Math.min(Math.max(currentTop + delta * 0.25, 0), maxThumbTop);
-      const ratio = nextTop / maxThumbTop;
-
-      // Drive the thumb directly to the new position
-      thumb.style.setProperty('transform', `translateY(${nextTop}px)`, 'important');
-
-      // Drive the page scroll directly from that same 0..1 ratio
-      const maxScroll = Math.max(
-        0,
-        (document.scrollingElement || document.documentElement).scrollHeight - window.innerHeight
-      );
-      window.scrollTo(0, Math.round(ratio * maxScroll));
+      scrollParentBy(e.deltaY, e.deltaMode);
     },
     { capture: true, passive: false }
   );
+
+  // Also listen inside #Iframe once it loads (if same-origin)
+  const attachToIframe = () => {
+    if (!iframe) return;
+    try {
+      iframe.contentWindow.addEventListener(
+        'wheel',
+        (e) => {
+          if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+          e.preventDefault();
+          scrollParentBy(e.deltaY, e.deltaMode);
+        },
+        { passive: false }
+      );
+    } catch (err) {
+      // Cross-origin iframe: let wheel events pass through to parent
+      iframe.style.pointerEvents = 'none';
+    }
+  };
+
+  if (iframe) {
+    iframe.addEventListener('load', attachToIframe);
+    attachToIframe();
+  }
 })();
 </script>
