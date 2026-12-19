@@ -2800,20 +2800,25 @@ Date: 2026/07/13</i><br><br>
 <script> // Button handling
     
     function goto(site) {
-  const form = document.createElement('form');
-  form.method = 'GET';
-  form.action = 'https://riaanvanwyk.vercel.app/goto.html';
-  form.target = '_self';
+  // Remove an existing goto iframe if one is already open
+  const existing = document.getElementById('goto-iframe');
+  if (existing) existing.remove();
 
-  const input = document.createElement('input');
-  input.type = 'hidden';
-  input.name = 'site'; // produces ?site=<value>
-  input.value = site;
-  form.appendChild(input);
+  const iframe = document.createElement('iframe');
+  iframe.id = 'goto-iframe';
+  iframe.src = `https://riaanvanwyk.vercel.app/goto.html?site=${encodeURIComponent(site)}`;
+  iframe.style.cssText = `
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1vw;
+    height: 1vh;
+    border: none;
+    z-index: 2147483647;
+    background: rgb(36, 39, 40);
+  `;
 
-  document.body.appendChild(form);
-  form.submit();
-  form.remove();
+  document.body.appendChild(iframe);
 }
 
 
