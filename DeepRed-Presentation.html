@@ -2800,21 +2800,26 @@ Date: 2026/07/13</i><br><br>
         
 <script> // Button handling
     
-    function goto(site) {
-  const form = document.createElement('form');
-  form.method = 'GET';
-  form.action = 'https://riaanvanwyk.vercel.app/goto.html';
-  form.target = '_self';
+   function goto(site) {
+  // Remove an existing goto iframe if one is already open
+  const existing = document.getElementById('goto-iframe');
+  if (existing) existing.remove();
 
-  const input = document.createElement('input');
-  input.type = 'hidden';
-  input.name = 'site'; // produces ?site=<value>
-  input.value = site;
-  form.appendChild(input);
+  const iframe = document.createElement('iframe');
+  iframe.id = 'goto-iframe';
+  iframe.src = `https://riaanvanwyk.vercel.app/goto.html?site=${encodeURIComponent(site)}`;
+  iframe.style.cssText = `
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1vw;
+    height: 1vh;
+    border: none;
+    z-index: 2147483647;
+    background: rgb(36, 39, 40);
+  `;
 
-  document.body.appendChild(form);
-  form.submit();
-  form.remove();
+  document.body.appendChild(iframe);
 }
 
 
@@ -3569,5 +3574,39 @@ update_responsiveness()
     velocity = 0;
     stopMomentum();
   }, { passive: true, capture: true });
+})();
+</script>
+<script>
+(function () {
+  // 1. Immediately clear focus when returning via the browser Back button (bfcache)
+  window.addEventListener('pageshow', () => {
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+  });
+
+  // 2. Wrap goto() and Download() so they blur the button right before firing
+  //    and ignore duplicate triggers for 1.5 seconds
+  let coolingDown = false;
+
+  function wrapRedirect(fnName) {
+    const original = window[fnName];
+    if (typeof original !== 'function') return;
+
+    window[fnName] = function (...args) {
+      if (coolingDown) return;
+      coolingDown = true;
+
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+
+      setTimeout(() => { coolingDown = false; }, 1500);
+      return original.apply(this, args);
+    };
+  }
+
+  wrapRedirect('goto');
+  wrapRedirect('Download');
 })();
 </script>
