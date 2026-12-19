@@ -771,39 +771,39 @@
 
   const iframe = document.getElementById('Iframe');
 
+  // Match the exact maxScroll calculation from your original scrollbar script
+  const getMaxScroll = () => {
+    const img = document.querySelector('#about img');
+    const target = iframe && iframe.getAttribute('src') ? iframe : (img || document.getElementById('about'));
+    if (target) {
+      const bottom = target.getBoundingClientRect().bottom + window.scrollY;
+      return Math.max(0, Math.ceil(bottom - window.innerHeight));
+    }
+    return Math.max(0, (document.scrollingElement || document.documentElement).scrollHeight - window.innerHeight);
+  };
+
   const scrollParentBy = (deltaY, deltaMode) => {
-    const track = document.getElementById('custom-scroll-track');
-    const thumb = document.getElementById('custom-scroll-thumb');
-    if (!track || !thumb) return;
-
-    const trackHeight = track.getBoundingClientRect().height;
-    const thumbHeight = thumb.getBoundingClientRect().height || 50;
-    const maxThumbTop = trackHeight - thumbHeight;
-    if (maxThumbTop <= 0) return;
-
     let delta = deltaY;
     if (deltaMode === 1) delta *= 32;
     else if (deltaMode === 2) delta *= window.innerHeight;
 
-    const currentTransform = getComputedStyle(thumb).transform;
-    const currentTop =
-      currentTransform && currentTransform !== 'none'
-        ? new DOMMatrix(currentTransform).m42
-        : 0;
+    const maxScroll = getMaxScroll();
+    const nextScroll = Math.min(Math.max(window.scrollY + delta, 0), maxScroll);
 
-    const nextTop = Math.min(Math.max(currentTop + delta * 0.25, 0), maxThumbTop);
-    const ratio = nextTop / maxThumbTop;
+    window.scrollTo(0, nextScroll);
 
-    thumb.style.setProperty('transform', `translateY(${nextTop}px)`, 'important');
-
-    const maxScroll = Math.max(
-      0,
-      (document.scrollingElement || document.documentElement).scrollHeight - window.innerHeight
-    );
-    window.scrollTo(0, Math.round(ratio * maxScroll));
+    // Sync the thumb using the exact same maxScroll
+    const track = document.getElementById('custom-scroll-track');
+    const thumb = document.getElementById('custom-scroll-thumb');
+    if (track && thumb && maxScroll > 0) {
+      const trackHeight = track.getBoundingClientRect().height;
+      const thumbHeight = thumb.getBoundingClientRect().height || 50;
+      const ratio = nextScroll / maxScroll;
+      thumb.style.setProperty('transform', `translateY(${ratio * (trackHeight - thumbHeight)}px)`, 'important');
+    }
   };
 
-  // Listen on the parent page
+  // Parent page wheel
   window.addEventListener(
     'wheel',
     (e) => {
@@ -815,7 +815,7 @@
     { capture: true, passive: false }
   );
 
-  // Also listen inside #Iframe once it loads (if same-origin)
+  // Iframe wheel (capture phase + stopImmediatePropagation prevents eFundi's own scroll handlers from fighting back)
   const attachToIframe = () => {
     if (!iframe) return;
     try {
@@ -824,12 +824,12 @@
         (e) => {
           if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
           e.preventDefault();
+          e.stopImmediatePropagation();
           scrollParentBy(e.deltaY, e.deltaMode);
         },
-        { passive: false }
+        { capture: true, passive: false }
       );
     } catch (err) {
-      // Cross-origin iframe: let wheel events pass through to parent
       iframe.style.pointerEvents = 'none';
     }
   };
