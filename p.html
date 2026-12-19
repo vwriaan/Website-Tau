@@ -819,16 +819,21 @@
   const attachToIframe = () => {
     if (!iframe) return;
     try {
-      iframe.contentWindow.addEventListener(
-        'wheel',
-        (e) => {
-          if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          scrollParentBy(e.deltaY, e.deltaMode);
-        },
-        { capture: true, passive: false }
-      );
+      const doc = iframe.contentDocument || iframe.contentWindow.document;
+
+      // Listen on both window AND document in capture phase so images/overlays inside can't swallow the wheel
+      [iframe.contentWindow, doc].forEach((target) => {
+        target.addEventListener(
+          'wheel',
+          (e) => {
+            if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            scrollParentBy(e.deltaY, e.deltaMode);
+          },
+          { capture: true, passive: false }
+        );
+      });
     } catch (err) {
       iframe.style.pointerEvents = 'none';
     }
