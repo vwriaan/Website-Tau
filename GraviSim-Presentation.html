@@ -3575,3 +3575,37 @@ update_responsiveness()
   }, { passive: true, capture: true });
 })();
 </script>
+<script>
+(function () {
+  // 1. Immediately clear focus when returning via the browser Back button (bfcache)
+  window.addEventListener('pageshow', () => {
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
+    }
+  });
+
+  // 2. Wrap goto() and Download() so they blur the button right before firing
+  //    and ignore duplicate triggers for 1.5 seconds
+  let coolingDown = false;
+
+  function wrapRedirect(fnName) {
+    const original = window[fnName];
+    if (typeof original !== 'function') return;
+
+    window[fnName] = function (...args) {
+      if (coolingDown) return;
+      coolingDown = true;
+
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+
+      setTimeout(() => { coolingDown = false; }, 1500);
+      return original.apply(this, args);
+    };
+  }
+
+  wrapRedirect('goto');
+  wrapRedirect('Download');
+})();
+</script>
