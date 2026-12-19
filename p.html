@@ -1038,7 +1038,7 @@ const nextY = targetY + delta;
 if (nextY > maxScroll) {
   targetY = Math.min(maxScroll, 100000);
 } else if (nextY < 0) {
-  targetY = Math.max(0, targetY + delta * 0.35);
+  targetY = nextY;
 } else {
   targetY = nextY;
 }
