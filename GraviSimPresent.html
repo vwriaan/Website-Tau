@@ -419,3 +419,16 @@
     img.addEventListener('load', sendHeightToParent);
   });
 </script>
+
+<script>
+  (function () {
+    const scale = 0.75; // 75% zoom
+    const main = document.querySelector('main.container');
+    if (!main) return;
+
+    main.style.zoom = scale;
+
+    // Tell the height script (if present) to re-measure after zooming
+    window.dispatchEvent(new Event('resize'));
+  })();
+</script>
