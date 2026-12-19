@@ -1,4 +1,96 @@
+<script>
+(() => {
+  const EASE = 0.12;
 
+  const fixStyle = document.createElement('style');
+  fixStyle.textContent = `
+    html, body { overscroll-behavior: none !important; }
+    #Iframe { pointer-events: auto !important; }
+    #Iframe:not([src]) { display: none !important; }
+    .scrollbar { display: none !important; }
+  `;
+  document.head.appendChild(fixStyle);
+
+  const getTrueMaxScroll = () => {
+    const iframe = document.getElementById('Iframe');
+    const img = document.querySelector('#about img');
+    const target = (iframe && iframe.getAttribute('src')) ? iframe : (img || document.getElementById('about'));
+    if (target) {
+      const bottom = target.getBoundingClientRect().bottom + window.scrollY;
+      return Math.max(0, Math.ceil(bottom - window.innerHeight));
+    }
+    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  };
+
+  const syncThumb = () => {
+    const maxScroll = getTrueMaxScroll();
+    const track = document.getElementById('custom-scroll-track');
+    const thumb = document.getElementById('custom-scroll-thumb');
+    if (!track || !thumb) return;
+
+    if (maxScroll <= 1) {
+      track.style.setProperty('display', 'none', 'important');
+      return;
+    }
+
+    track.style.setProperty('display', 'block', 'important');
+    const trackHeight = track.getBoundingClientRect().height;
+    const thumbHeight = thumb.getBoundingClientRect().height || 50;
+    const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+    thumb.style.setProperty('transform', `translateY(${ratio * (trackHeight - thumbHeight)}px)`, 'important');
+  };
+
+  let targetY = window.scrollY;
+  let currentY = window.scrollY;
+  let rafId = null;
+
+  const tick = () => {
+    const maxScroll = getTrueMaxScroll();
+    targetY = Math.min(Math.max(targetY, 0), maxScroll);
+    const diff = targetY - currentY;
+
+    if (Math.abs(diff) < 0.5) {
+      currentY = targetY;
+      window.scrollTo(0, Math.round(currentY));
+      syncThumb();
+      rafId = null;
+      return;
+    }
+
+    currentY += diff * EASE;
+    window.scrollTo(0, Math.round(currentY));
+    syncThumb();
+    rafId = requestAnimationFrame(tick);
+  };
+
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+
+    let delta = e.deltaY;
+    if (e.deltaMode === 1) delta *= 32;
+    else if (e.deltaMode === 2) delta *= window.innerHeight;
+
+    const maxScroll = getTrueMaxScroll();
+    if (!rafId) targetY = currentY = Math.min(Math.max(window.scrollY, 0), maxScroll);
+    targetY = Math.min(Math.max(targetY + delta, 0), maxScroll);
+
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }, { passive: false });
+
+  window.addEventListener('scroll', syncThumb, { passive: true });
+  window.addEventListener('resize', syncThumb);
+  window.addEventListener('load', syncThumb);
+  window.addEventListener('message', (e) => {
+    if (e.data?.type === 'setIframeHeight') setTimeout(syncThumb, 50);
+  });
+
+  const targetEl = document.getElementById('Iframe') || document.querySelector('#about img');
+  if (targetEl) new ResizeObserver(syncThumb).observe(targetEl);
+
+  syncThumb();
+})();
+</script>
 
 
 
@@ -930,7 +1022,99 @@ function contact() {
 
 <link rel="icon" type="image/png" href="./favicon.png" />
 <link rel="apple-touch-icon" href="./favicon.png" />
+<script>
+(() => {
+  const EASE = 0.12;
 
+  const fixStyle = document.createElement('style');
+  fixStyle.textContent = `
+    html, body { overscroll-behavior: none !important; }
+    #Iframe { pointer-events: auto !important; }
+    #Iframe:not([src]) { display: none !important; }
+    .scrollbar { display: none !important; }
+  `;
+  document.head.appendChild(fixStyle);
+
+  const getTrueMaxScroll = () => {
+    const iframe = document.getElementById('Iframe');
+    const img = document.querySelector('#about img');
+    const target = (iframe && iframe.getAttribute('src')) ? iframe : (img || document.getElementById('about'));
+    if (target) {
+      const bottom = target.getBoundingClientRect().bottom + window.scrollY;
+      return Math.max(0, Math.ceil(bottom - window.innerHeight));
+    }
+    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  };
+
+  const syncThumb = () => {
+    const maxScroll = getTrueMaxScroll();
+    const track = document.getElementById('custom-scroll-track');
+    const thumb = document.getElementById('custom-scroll-thumb');
+    if (!track || !thumb) return;
+
+    if (maxScroll <= 1) {
+      track.style.setProperty('display', 'none', 'important');
+      return;
+    }
+
+    track.style.setProperty('display', 'block', 'important');
+    const trackHeight = track.getBoundingClientRect().height;
+    const thumbHeight = thumb.getBoundingClientRect().height || 50;
+    const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+    thumb.style.setProperty('transform', `translateY(${ratio * (trackHeight - thumbHeight)}px)`, 'important');
+  };
+
+  let targetY = window.scrollY;
+  let currentY = window.scrollY;
+  let rafId = null;
+
+  const tick = () => {
+    const maxScroll = getTrueMaxScroll();
+    targetY = Math.min(Math.max(targetY, 0), maxScroll);
+    const diff = targetY - currentY;
+
+    if (Math.abs(diff) < 0.5) {
+      currentY = targetY;
+      window.scrollTo(0, Math.round(currentY));
+      syncThumb();
+      rafId = null;
+      return;
+    }
+
+    currentY += diff * EASE;
+    window.scrollTo(0, Math.round(currentY));
+    syncThumb();
+    rafId = requestAnimationFrame(tick);
+  };
+
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+
+    let delta = e.deltaY;
+    if (e.deltaMode === 1) delta *= 32;
+    else if (e.deltaMode === 2) delta *= window.innerHeight;
+
+    const maxScroll = getTrueMaxScroll();
+    if (!rafId) targetY = currentY = Math.min(Math.max(window.scrollY, 0), maxScroll);
+    targetY = Math.min(Math.max(targetY + delta, 0), maxScroll);
+
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }, { passive: false });
+
+  window.addEventListener('scroll', syncThumb, { passive: true });
+  window.addEventListener('resize', syncThumb);
+  window.addEventListener('load', syncThumb);
+  window.addEventListener('message', (e) => {
+    if (e.data?.type === 'setIframeHeight') setTimeout(syncThumb, 50);
+  });
+
+  const targetEl = document.getElementById('Iframe') || document.querySelector('#about img');
+  if (targetEl) new ResizeObserver(syncThumb).observe(targetEl);
+
+  syncThumb();
+})();
+</script>
 <script>
 (() => {
   const EASE = 0.12;
@@ -1168,5 +1352,98 @@ if (nextY > maxScroll) {
     }
   `;
   document.head.appendChild(style);
+})();
+</script>
+<script>
+(() => {
+  const EASE = 0.12;
+
+  const fixStyle = document.createElement('style');
+  fixStyle.textContent = `
+    html, body { overscroll-behavior: none !important; }
+    #Iframe { pointer-events: auto !important; }
+    #Iframe:not([src]) { display: none !important; }
+    .scrollbar { display: none !important; }
+  `;
+  document.head.appendChild(fixStyle);
+
+  const getTrueMaxScroll = () => {
+    const iframe = document.getElementById('Iframe');
+    const img = document.querySelector('#about img');
+    const target = (iframe && iframe.getAttribute('src')) ? iframe : (img || document.getElementById('about'));
+    if (target) {
+      const bottom = target.getBoundingClientRect().bottom + window.scrollY;
+      return Math.max(0, Math.ceil(bottom - window.innerHeight));
+    }
+    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  };
+
+  const syncThumb = () => {
+    const maxScroll = getTrueMaxScroll();
+    const track = document.getElementById('custom-scroll-track');
+    const thumb = document.getElementById('custom-scroll-thumb');
+    if (!track || !thumb) return;
+
+    if (maxScroll <= 1) {
+      track.style.setProperty('display', 'none', 'important');
+      return;
+    }
+
+    track.style.setProperty('display', 'block', 'important');
+    const trackHeight = track.getBoundingClientRect().height;
+    const thumbHeight = thumb.getBoundingClientRect().height || 50;
+    const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+    thumb.style.setProperty('transform', `translateY(${ratio * (trackHeight - thumbHeight)}px)`, 'important');
+  };
+
+  let targetY = window.scrollY;
+  let currentY = window.scrollY;
+  let rafId = null;
+
+  const tick = () => {
+    const maxScroll = getTrueMaxScroll();
+    targetY = Math.min(Math.max(targetY, 0), maxScroll);
+    const diff = targetY - currentY;
+
+    if (Math.abs(diff) < 0.5) {
+      currentY = targetY;
+      window.scrollTo(0, Math.round(currentY));
+      syncThumb();
+      rafId = null;
+      return;
+    }
+
+    currentY += diff * EASE;
+    window.scrollTo(0, Math.round(currentY));
+    syncThumb();
+    rafId = requestAnimationFrame(tick);
+  };
+
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+
+    let delta = e.deltaY;
+    if (e.deltaMode === 1) delta *= 32;
+    else if (e.deltaMode === 2) delta *= window.innerHeight;
+
+    const maxScroll = getTrueMaxScroll();
+    if (!rafId) targetY = currentY = Math.min(Math.max(window.scrollY, 0), maxScroll);
+    targetY = Math.min(Math.max(targetY + delta, 0), maxScroll);
+
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }, { passive: false });
+
+  window.addEventListener('scroll', syncThumb, { passive: true });
+  window.addEventListener('resize', syncThumb);
+  window.addEventListener('load', syncThumb);
+  window.addEventListener('message', (e) => {
+    if (e.data?.type === 'setIframeHeight') setTimeout(syncThumb, 50);
+  });
+
+  const targetEl = document.getElementById('Iframe') || document.querySelector('#about img');
+  if (targetEl) new ResizeObserver(syncThumb).observe(targetEl);
+
+  syncThumb();
 })();
 </script>
