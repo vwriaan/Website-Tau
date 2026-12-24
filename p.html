@@ -579,63 +579,97 @@
 
     <!-- 3. Lightbox Overlay -->
     <script>
-      (() => {
-        const overlay = document.createElement('div');
-        overlay.id = 'viewer-lightbox';
-        overlay.style.cssText = `
-          display: none;
-          position: fixed;
-          inset: 0;
-          background: rgba(0, 0, 0, 0.88);
-          z-index: 2147483647;
-          justify-content: center;
-          align-items: center;
-          cursor: zoom-out;
-          padding: 24px;
-          opacity: 0;
-          transition: opacity 0.2s ease;
-        `;
+  (() => {
+    const overlay = document.createElement('div');
+    overlay.id = 'viewer-lightbox';
+    overlay.style.cssText = `
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(36, 39, 40, 1);
+      z-index: 2147483647;
+      justify-content: center;
+      align-items: center;
+      cursor: zoom-out;
+      padding: 24px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    `;
 
-        const img = document.createElement('img');
-        img.style.cssText = `
-          max-width: 90vw;
-          max-height: 90vh;
-          border-radius: 8px;
-          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
-          object-fit: contain;
-          transform: scale(0.96);
-          transition: transform 0.2s ease;
-        `;
+    const closeBtn = document.createElement('button');
+    closeBtn.innerHTML = '&times;';
+    closeBtn.setAttribute('aria-label', 'Close');
+    closeBtn.style.cssText = `
+      position: fixed;
+      top: 20px;
+      right: 28px;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 42px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 4px 10px;
+      z-index: 2147483647;
+      transition: color 0.15s ease, transform 0.15s ease;
+    `;
 
-        overlay.appendChild(img);
-        document.body.appendChild(overlay);
+    closeBtn.addEventListener('mouseenter', () => {
+      closeBtn.style.color = '#ff4d4d';
+      closeBtn.style.transform = 'scale(1.2)';
+    });
 
-        const closeViewerLightbox = () => {
-          overlay.style.opacity = '0';
-          img.style.transform = 'scale(0.96)';
-          setTimeout(() => {
-            overlay.style.display = 'none';
-            img.src = '';
-          }, 200);
-        };
+    closeBtn.addEventListener('mouseleave', () => {
+      closeBtn.style.color = '#ffffff';
+      closeBtn.style.transform = 'scale(1)';
+    });
 
-        overlay.addEventListener('click', closeViewerLightbox);
-        window.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && overlay.style.display === 'flex') closeViewerLightbox();
+    const img = document.createElement('img');
+    img.style.cssText = `
+      max-width: 90vw;
+      max-height: 90vh;
+      border-radius: 8px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+      object-fit: contain;
+      transform: scale(0.96);
+      transition: transform 0.2s ease;
+    `;
+
+    overlay.appendChild(closeBtn);
+    overlay.appendChild(img);
+    document.body.appendChild(overlay);
+
+    const closeViewerLightbox = () => {
+      overlay.style.opacity = '0';
+      img.style.transform = 'scale(0.96)';
+      setTimeout(() => {
+        overlay.style.display = 'none';
+        img.src = '';
+      }, 200);
+    };
+
+    closeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeViewerLightbox();
+    });
+
+    overlay.addEventListener('click', closeViewerLightbox);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && overlay.style.display === 'flex') closeViewerLightbox();
+    });
+
+    window.addEventListener('message', (e) => {
+      if (e.data?.type === 'openLightbox' && typeof e.data.src === 'string') {
+        img.src = e.data.src;
+        overlay.style.display = 'flex';
+        requestAnimationFrame(() => {
+          overlay.style.opacity = '1';
+          img.style.transform = 'scale(1)';
         });
-
-        window.addEventListener('message', (e) => {
-          if (e.data?.type === 'openLightbox' && typeof e.data.src === 'string') {
-            img.src = e.data.src;
-            overlay.style.display = 'flex';
-            requestAnimationFrame(() => {
-              overlay.style.opacity = '1';
-              img.style.transform = 'scale(1)';
-            });
-          }
-        });
-      })();
-    </script>
+      }
+    });
+  })();
+</script>
 
     <!-- 4. Navigation Helpers & Contact Form -->
     <script>
