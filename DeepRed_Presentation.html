@@ -917,7 +917,7 @@ Date: 2026/07/13<br></i>
     if (bottom > 0) {
       window.parent.postMessage({
         type: 'setIframeHeight',
-        height: Math.ceil(bottom) + 230 // +190 cancels Viewer's -190, +40 clean bottom padding
+        height: Math.ceil(bottom) // +190 cancels Viewer's -190, +40 clean bottom padding
       }, '*');
     }
   };
