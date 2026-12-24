@@ -1007,7 +1007,7 @@
   const iframe = document.getElementById('Iframe');
   const isMobile = window.matchMedia('(pointer: coarse), (max-width: 768px)').matches;
   const STOP_OFFSET_PX = -20; // Trigger 23px before the very bottom
-  const REBOUND_PX = 25;     // How many px to scroll back up
+  const REBOUND_PX = -3;     // How many px to scroll back up
 
   const style = document.createElement('style');
   style.textContent = `
