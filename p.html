@@ -1174,7 +1174,6 @@
       height: auto !important;
     }
     #Iframe {
-      overflow: visible !important;
       pointer-events: auto !important;
     }
   `;
@@ -1205,8 +1204,20 @@
       height: auto !important;
     }
     #Iframe {
-      overflow: visible !important;
       pointer-events: auto !important;
     }
   `;
+</script>
+<script>
+
+  if (iframe) {
+    iframe.addEventListener('load', () => {
+      iframe.style.setProperty('overflow-x', 'hidden', 'important');
+      try {
+        const doc = iframe.contentDocument || iframe.contentWindow.document;
+        if (doc.documentElement) doc.documentElement.style.setProperty('overflow-x', 'hidden', 'important');
+        if (doc.body) doc.body.style.setProperty('overflow-x', 'hidden', 'important');
+      } catch (e) {}
+    });
+  }
 </script>
