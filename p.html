@@ -1006,7 +1006,7 @@
 (() => {
   const iframe = document.getElementById('Iframe');
   const isMobile = window.matchMedia('(pointer: coarse), (max-width: 768px)').matches;
-  const STOP_OFFSET_PX = 23; // Trigger 23px before the very bottom
+  const STOP_OFFSET_PX = 1; // Trigger 23px before the very bottom
   const REBOUND_PX = 25;     // How many px to scroll back up
 
   const style = document.createElement('style');
@@ -1078,7 +1078,7 @@
     setTimeout(() => {
       targetY = currentY = window.scrollY;
       isRebounding = false;
-    }, 350);
+    }, 1);
   };
 
   if (isMobile) {
