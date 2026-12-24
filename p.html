@@ -960,3 +960,43 @@
   }
 })();
 </script>
+
+<script>
+(() => {
+  const isMobile = window.matchMedia('(pointer: coarse), (max-width: 768px)').matches;
+  if (!isMobile) return;
+
+  // 1. Unlock vertical scrolling on mobile (overrides the dual overflow-x: hidden lock)
+  const fix = document.createElement('style');
+  fix.textContent = `
+    html {
+      overflow-x: clip !important;
+      overflow-y: auto !important;
+      height: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+    body {
+      overflow-x: clip !important;
+      overflow-y: visible !important;
+      height: auto !important;
+    }
+    #Iframe {
+      overflow: visible !important;
+      pointer-events: auto !important;
+    }
+  `;
+  document.head.appendChild(fix);
+
+  // 2. Allow touch swipes inside #Iframe to pass up and scroll p.html
+  const iframe = document.getElementById('Iframe');
+  if (!iframe) return;
+
+  const unlockIframe = () => {
+    iframe.removeAttribute('scrolling');
+    iframe.style.setProperty('overflow', 'visible', 'important');
+  };
+
+  iframe.addEventListener('load', unlockIframe);
+  unlockIframe();
+})();
+</script>
