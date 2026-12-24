@@ -1009,7 +1009,6 @@
   const STOP_OFFSET_PX = 23; // Trigger 23px before the very bottom
   const REBOUND_PX = 25;     // How many px to scroll back up
 
-  // 1. Clean CSS fix for both desktop & mobile scrolling
   const style = document.createElement('style');
   style.textContent = `
     html {
@@ -1039,7 +1038,6 @@
     });
   }
 
-  // 2. Accurate bottom minus the 23px offset
   const getMaxScroll = () => {
     const rawBottom = (iframe && iframe.getAttribute('src'))
       ? (iframe.getBoundingClientRect().bottom + window.scrollY)
@@ -1047,21 +1045,40 @@
     return Math.max(0, Math.ceil(rawBottom - window.innerHeight) - STOP_OFFSET_PX);
   };
 
-  // 3. Rebound back up when hitting (end - 23px)
   let isRebounding = false;
   let touchStartY = 0;
+  let targetY = window.scrollY;
+  let currentY = window.scrollY;
+  let rafId = null;
+
+  const stopVelocity = () => {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    targetY = currentY = window.scrollY;
+  };
 
   const triggerRebound = () => {
     if (isRebounding) return;
     const maxScroll = getMaxScroll();
     if (maxScroll <= REBOUND_PX) return;
 
+    stopVelocity(); // Kill all leftover wheel velocity
     isRebounding = true;
+
+    const reboundTarget = maxScroll - REBOUND_PX;
+    targetY = currentY = reboundTarget;
+
     window.scrollTo({
-      top: maxScroll - REBOUND_PX,
+      top: reboundTarget,
       behavior: 'smooth'
     });
-    setTimeout(() => { isRebounding = false; }, 350);
+
+    setTimeout(() => {
+      targetY = currentY = window.scrollY;
+      isRebounding = false;
+    }, 350);
   };
 
   if (isMobile) {
@@ -1078,14 +1095,17 @@
     }, { passive: true });
 
     window.addEventListener('scroll', () => {
-      if (window.scrollY >= getMaxScroll()) triggerRebound();
+      if (!isRebounding && window.scrollY >= getMaxScroll()) {
+        triggerRebound();
+      }
     }, { passive: true });
   } else {
-    let targetY = window.scrollY;
-    let currentY = window.scrollY;
-    let rafId = null;
-
     const tick = () => {
+      if (isRebounding) {
+        rafId = null;
+        return;
+      }
+
       const maxScroll = getMaxScroll();
       targetY = Math.min(Math.max(targetY, 0), maxScroll);
       const diff = targetY - currentY;
@@ -1106,15 +1126,28 @@
     window.addEventListener('wheel', (e) => {
       if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       e.preventDefault();
+      e.stopImmediatePropagation(); // Block any other wheel listeners from queueing velocity
+
+      if (isRebounding) {
+        if (e.deltaY > 0) return; // Ignore leftover downward inertia during rebound
+        isRebounding = false;
+      }
+
       let delta = e.deltaY;
       if (e.deltaMode === 1) delta *= 32;
       else if (e.deltaMode === 2) delta *= window.innerHeight;
 
       const maxScroll = getMaxScroll();
       if (!rafId) targetY = currentY = Math.min(Math.max(window.scrollY, 0), maxScroll);
+
+      if (delta > 0 && window.scrollY >= maxScroll) {
+        triggerRebound();
+        return;
+      }
+
       targetY = Math.min(Math.max(targetY + delta, 0), maxScroll);
       if (!rafId) rafId = requestAnimationFrame(tick);
-    }, { passive: false });
+    }, { capture: true, passive: false });
   }
 })();
 </script>
