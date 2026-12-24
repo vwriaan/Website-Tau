@@ -1007,7 +1007,7 @@
   const isMobile = window.matchMedia('(pointer: coarse), (max-width: 768px)').matches;
   if (!isMobile) return;
 
-  const REBOUND_PX = 25; // How many px to bounce back up from the very bottom
+  const REBOUND_PX = 40; // How many px to bounce back up from the very bottom
   let isRebounding = false;
   let touchStartY = 0;
 
@@ -1046,14 +1046,14 @@
     const scrollingDown = currentY < touchStartY; // finger dragging UP scrolls page DOWN
     const maxScroll = getMaxScroll();
 
-    if (scrollingDown && window.scrollY >= maxScroll - 11) {
+    if (scrollingDown && window.scrollY >= maxScroll - 21) {
       triggerRebound();
     }
   };
 
   const onScroll = () => {
     const maxScroll = getMaxScroll();
-    if (maxScroll > REBOUND_PX && window.scrollY >= maxScroll - 10) {
+    if (maxScroll > REBOUND_PX && window.scrollY >= maxScroll - 20) {
       triggerRebound();
     }
   };
