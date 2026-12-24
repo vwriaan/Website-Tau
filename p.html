@@ -1222,3 +1222,16 @@
     });
   }
 </script>
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    setInterval(() => {
+      const iframe = document.getElementById('Iframe');
+      if (iframe && iframe.getAttribute('scrolling') !== 'no') {
+        iframe.setAttribute('scrolling', 'no');
+        iframe.style.setProperty('overflow', 'hidden', 'important');
+      }
+    }, 1);
+  }, 3000);
+});
+</script>
