@@ -1006,7 +1006,8 @@
 (() => {
   const iframe = document.getElementById('Iframe');
   const isMobile = window.matchMedia('(pointer: coarse), (max-width: 768px)').matches;
-  const REBOUND_PX = 25;
+  const STOP_OFFSET_PX = 23; // Trigger 23px before the very bottom
+  const REBOUND_PX = 25;     // How many px to scroll back up
 
   // 1. Clean CSS fix for both desktop & mobile scrolling
   const style = document.createElement('style');
@@ -1038,16 +1039,15 @@
     });
   }
 
-  // 2. Accurate bottom calculation
+  // 2. Accurate bottom minus the 23px offset
   const getMaxScroll = () => {
-    if (iframe && iframe.getAttribute('src')) {
-      const bottom = iframe.getBoundingClientRect().bottom + window.scrollY;
-      return Math.max(0, Math.ceil(bottom - window.innerHeight));
-    }
-    return Math.max(0, (document.scrollingElement || document.documentElement).scrollHeight - window.innerHeight);
+    const rawBottom = (iframe && iframe.getAttribute('src'))
+      ? (iframe.getBoundingClientRect().bottom + window.scrollY)
+      : (document.scrollingElement || document.documentElement).scrollHeight;
+    return Math.max(0, Math.ceil(rawBottom - window.innerHeight) - STOP_OFFSET_PX);
   };
 
-  // 3. Single custom rebound bounce for mobile & desktop
+  // 3. Rebound back up when hitting (end - 23px)
   let isRebounding = false;
   let touchStartY = 0;
 
@@ -1072,16 +1072,15 @@
     window.addEventListener('touchmove', (e) => {
       if (!e.touches.length) return;
       const scrollingDown = e.touches[0].clientY < touchStartY;
-      if (scrollingDown && window.scrollY >= getMaxScroll() - 2) {
+      if (scrollingDown && window.scrollY >= getMaxScroll()) {
         triggerRebound();
       }
     }, { passive: true });
 
     window.addEventListener('scroll', () => {
-      if (window.scrollY >= getMaxScroll() - 1) triggerRebound();
+      if (window.scrollY >= getMaxScroll()) triggerRebound();
     }, { passive: true });
   } else {
-    // Desktop smooth wheel + rebound
     let targetY = window.scrollY;
     let currentY = window.scrollY;
     let rafId = null;
