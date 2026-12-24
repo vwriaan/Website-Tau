@@ -1046,14 +1046,14 @@
     const scrollingDown = currentY < touchStartY; // finger dragging UP scrolls page DOWN
     const maxScroll = getMaxScroll();
 
-    if (scrollingDown && window.scrollY >= maxScroll - 2) {
+    if (scrollingDown && window.scrollY >= maxScroll - 11) {
       triggerRebound();
     }
   };
 
   const onScroll = () => {
     const maxScroll = getMaxScroll();
-    if (maxScroll > REBOUND_PX && window.scrollY >= maxScroll - 1) {
+    if (maxScroll > REBOUND_PX && window.scrollY >= maxScroll - 10) {
       triggerRebound();
     }
   };
