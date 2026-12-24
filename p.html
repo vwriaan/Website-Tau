@@ -1004,21 +1004,52 @@
 
 <script>
 (() => {
+  const iframe = document.getElementById('Iframe');
   const isMobile = window.matchMedia('(pointer: coarse), (max-width: 768px)').matches;
-  if (!isMobile) return;
+  const REBOUND_PX = 25;
 
-  const REBOUND_PX = 40; // How many px to bounce back up from the very bottom
-  let isRebounding = false;
-  let touchStartY = 0;
+  // 1. Clean CSS fix for both desktop & mobile scrolling
+  const style = document.createElement('style');
+  style.textContent = `
+    html {
+      overflow-x: clip !important;
+      overflow-y: auto !important;
+      height: auto !important;
+      overscroll-behavior: none !important;
+      -webkit-overflow-scrolling: touch !important;
+    }
+    body {
+      overflow-x: clip !important;
+      overflow-y: visible !important;
+      height: auto !important;
+    }
+    #Iframe {
+      overflow: visible !important;
+      pointer-events: auto !important;
+    }
+  `;
+  document.head.appendChild(style);
 
+  if (iframe) {
+    iframe.removeAttribute('scrolling');
+    iframe.addEventListener('load', () => {
+      iframe.removeAttribute('scrolling');
+      iframe.style.setProperty('overflow', 'visible', 'important');
+    });
+  }
+
+  // 2. Accurate bottom calculation
   const getMaxScroll = () => {
-    const iframe = document.getElementById('Iframe');
     if (iframe && iframe.getAttribute('src')) {
       const bottom = iframe.getBoundingClientRect().bottom + window.scrollY;
       return Math.max(0, Math.ceil(bottom - window.innerHeight));
     }
     return Math.max(0, (document.scrollingElement || document.documentElement).scrollHeight - window.innerHeight);
   };
+
+  // 3. Single custom rebound bounce for mobile & desktop
+  let isRebounding = false;
+  let touchStartY = 0;
 
   const triggerRebound = () => {
     if (isRebounding) return;
@@ -1030,52 +1061,61 @@
       top: maxScroll - REBOUND_PX,
       behavior: 'smooth'
     });
-
-    setTimeout(() => {
-      isRebounding = false;
-    }, 350);
+    setTimeout(() => { isRebounding = false; }, 350);
   };
 
-  const onTouchStart = (e) => {
-    if (e.touches.length) touchStartY = e.touches[0].clientY;
-  };
+  if (isMobile) {
+    window.addEventListener('touchstart', (e) => {
+      if (e.touches.length) touchStartY = e.touches[0].clientY;
+    }, { passive: true });
 
-  const onTouchMove = (e) => {
-    if (!e.touches.length) return;
-    const currentY = e.touches[0].clientY;
-    const scrollingDown = currentY < touchStartY; // finger dragging UP scrolls page DOWN
-    const maxScroll = getMaxScroll();
+    window.addEventListener('touchmove', (e) => {
+      if (!e.touches.length) return;
+      const scrollingDown = e.touches[0].clientY < touchStartY;
+      if (scrollingDown && window.scrollY >= getMaxScroll() - 2) {
+        triggerRebound();
+      }
+    }, { passive: true });
 
-    if (scrollingDown && window.scrollY >= maxScroll - 21) {
-      triggerRebound();
-    }
-  };
+    window.addEventListener('scroll', () => {
+      if (window.scrollY >= getMaxScroll() - 1) triggerRebound();
+    }, { passive: true });
+  } else {
+    // Desktop smooth wheel + rebound
+    let targetY = window.scrollY;
+    let currentY = window.scrollY;
+    let rafId = null;
 
-  const onScroll = () => {
-    const maxScroll = getMaxScroll();
-    if (maxScroll > REBOUND_PX && window.scrollY >= maxScroll - 20) {
-      triggerRebound();
-    }
-  };
+    const tick = () => {
+      const maxScroll = getMaxScroll();
+      targetY = Math.min(Math.max(targetY, 0), maxScroll);
+      const diff = targetY - currentY;
 
-  window.addEventListener('touchstart', onTouchStart, { passive: true });
-  window.addEventListener('touchmove', onTouchMove, { passive: true });
-  window.addEventListener('scroll', onScroll, { passive: true });
+      if (Math.abs(diff) < 0.5) {
+        currentY = targetY;
+        window.scrollTo(0, Math.round(currentY));
+        rafId = null;
+        if (currentY >= maxScroll - 1) triggerRebound();
+        return;
+      }
 
-  // Also catch swipes that start inside the same-origin #Iframe
-  const iframe = document.getElementById('Iframe');
-  const attachIframe = () => {
-    if (!iframe) return;
-    try {
-      const win = iframe.contentWindow;
-      win.addEventListener('touchstart', onTouchStart, { passive: true });
-      win.addEventListener('touchmove', onTouchMove, { passive: true });
-    } catch (e) {}
-  };
+      currentY += diff * 0.14;
+      window.scrollTo(0, Math.round(currentY));
+      rafId = requestAnimationFrame(tick);
+    };
 
-  if (iframe) {
-    iframe.addEventListener('load', attachIframe);
-    attachIframe();
+    window.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      let delta = e.deltaY;
+      if (e.deltaMode === 1) delta *= 32;
+      else if (e.deltaMode === 2) delta *= window.innerHeight;
+
+      const maxScroll = getMaxScroll();
+      if (!rafId) targetY = currentY = Math.min(Math.max(window.scrollY, 0), maxScroll);
+      targetY = Math.min(Math.max(targetY + delta, 0), maxScroll);
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    }, { passive: false });
   }
 })();
 </script>
