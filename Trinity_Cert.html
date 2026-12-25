@@ -2648,33 +2648,23 @@ if (paSystemJQueryOK()) {
 		</style>
 <script>
 (() => {
-  // 1. Block any smooth horizontal scrollBy loop without breaking normal vertical scrolling
+  // 1. Kill the 1ms scrollBy loop completely
   const origScrollBy = window.scrollBy.bind(window);
   window.scrollBy = (options, y) => {
     if (typeof options === 'object' && options?.left === -5000) return;
     return origScrollBy(options, y);
   };
+  const maxId = window.setInterval(() => {}, 0);
+  for (let i = 0; i <= maxId; i++) window.clearInterval(i);
 
-  // 2. Kill existing intervals just in case
-  const highestId = window.setInterval(() => {}, 0);
-  for (let i = 0; i <= highestId; i++) {
-    window.clearInterval(i);
-  }
-
-  // 3. Enforce single scrollbar + smooth scroll
+  // 2. Kill the duplicate inner scrollbar and stop fighting the parent page
   const style = document.createElement('style');
   style.textContent = `
-    html {
-      scroll-behavior: smooth !important;
-      overflow-x: hidden !important;
-      overflow-y: scroll !important;
-      height: auto !important;
-    }
-    body {
+    html, body {
+      overflow: hidden !important;
       min-width: 0 !important;
-      max-width: 100% !important;
-      overflow: visible !important;
       height: auto !important;
+      scroll-behavior: smooth !important;
     }
   `;
   document.head.appendChild(style);
