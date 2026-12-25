@@ -2646,3 +2646,29 @@ if (paSystemJQueryOK()) {
 			pointer-events: none !important;
 		}
 		</style>
+<script>
+(() => {
+  // 1. Kill the 1ms scrollBy interval that hijacks scrolling
+  const highestId = window.setInterval(() => {}, 0);
+  for (let i = 0; i <= highestId; i++) {
+    window.clearInterval(i);
+  }
+
+  // 2. Inject CSS to kill horizontal overflow and restore smooth scrolling
+  const style = document.createElement('style');
+  style.textContent = `
+    html {
+      scroll-behavior: smooth !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+    }
+    body {
+      min-width: 0 !important;
+      overflow-x: visible !important;
+      overflow-y: visible !important;
+      -webkit-overflow-scrolling: touch;
+    }
+  `;
+  document.head.appendChild(style);
+})();
+</script>
