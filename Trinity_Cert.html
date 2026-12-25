@@ -2648,25 +2648,291 @@ if (paSystemJQueryOK()) {
 		</style>
 <script>
 (() => {
-  // 1. Kill the 1ms scrollBy loop completely
-  const origScrollBy = window.scrollBy.bind(window);
-  window.scrollBy = (options, y) => {
-    if (typeof options === 'object' && options?.left === -5000) return;
-    return origScrollBy(options, y);
-  };
-  const maxId = window.setInterval(() => {}, 0);
-  for (let i = 0; i <= maxId; i++) window.clearInterval(i);
+  const isInIframe = window.self !== window.top;
+  if (!isInIframe) return;
 
-  // 2. Kill the duplicate inner scrollbar and stop fighting the parent page
-  const style = document.createElement('style');
-  style.textContent = `
+  // 1. Disable the inner duplicate scrollbar & fixed-height clipping
+  const iframeOverride = document.createElement('style');
+  iframeOverride.textContent = `
     html, body {
-      overflow: hidden !important;
-      min-width: 0 !important;
+      overflow: visible !important;
       height: auto !important;
-      scroll-behavior: smooth !important;
+      min-height: 0 !important;
+    }
+    #custom-scroll-track {
+      display: none !important;
+    }
+    center {
+      transform: none !important;
     }
   `;
-  document.head.appendChild(style);
+  document.head.appendChild(iframeOverride);
+
+  // 2. Measure the true bottom of your project content and send to Viewer
+  const syncHeightWithViewer = () => {
+    const center = document.querySelector('center');
+    if (center) center.style.transform = 'none';
+
+    let bottom = 0;
+    document.querySelectorAll('.abcde img, .abcde span, .abcde i, .abcde button').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.height > 0 && r.bottom > bottom) {
+        bottom = r.bottom + window.scrollY;
+      }
+    });
+
+    if (bottom > 0) {
+      window.parent.postMessage({
+        type: 'setIframeHeight',
+        height: Math.ceil(bottom) - 200
+      }, '*');
+    }
+  };
+
+  window.addEventListener('load', syncHeightWithViewer);
+  window.addEventListener('resize', syncHeightWithViewer);
+  if (document.fonts) document.fonts.ready.then(syncHeightWithViewer);
+
+  document.querySelectorAll('img').forEach((img) => {
+    if (!img.complete) img.addEventListener('load', syncHeightWithViewer);
+  });
+
+  new ResizeObserver(syncHeightWithViewer).observe(document.body);
+  setTimeout(syncHeightWithViewer, 100);
+  setTimeout(syncHeightWithViewer, 600);
+})();
+</script>
+
+<script>
+(() => {
+  if (window.self === window.top) return;
+
+  // 1. Re-enable clicks on the Viewer's #Iframe
+  try {
+    const parentFrame = window.parent.document.getElementById('Iframe');
+    if (parentFrame) {
+      parentFrame.style.setProperty('pointer-events', 'auto', 'important');
+    }
+  } catch (e) {}
+
+  // 2. Intercept mouse-wheel and forward it straight to the Viewer's smooth scroll handler
+  window.addEventListener('wheel', (e) => {
+    if (e.ctrlKey) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const pWin = window.parent;
+    const iframe = pWin.document.getElementById('Iframe');
+    const bottom = iframe
+      ? (iframe.getBoundingClientRect().bottom + pWin.scrollY)
+      : pWin.document.documentElement.scrollHeight;
+    const maxScroll = Math.max(0, Math.ceil(bottom - pWin.innerHeight));
+
+    const wheelCeiling = Math.max(0, maxScroll - 15);
+    if (e.deltaY > 0 && pWin.scrollY >= wheelCeiling) {
+      return;
+    }
+
+    pWin.dispatchEvent(new WheelEvent('wheel', {
+      deltaX: e.deltaX,
+      deltaY: e.deltaY,
+      deltaMode: e.deltaMode,
+      bubbles: true,
+      cancelable: true
+    }));
+  }, { passive: false, capture: true });
+
+  // 3. Disable duplicate inner scrollbar & fixed-height clipping
+  const iframeOverride = document.createElement('style');
+  iframeOverride.textContent = `
+    html, body {
+      overflow: visible !important;
+      height: auto !important;
+      min-height: 0 !important;
+    }
+    #custom-scroll-track {
+      display: none !important;
+    }
+    center {
+      transform: none !important;
+    }
+  `;
+  document.head.appendChild(iframeOverride);
+
+  // 4. Report exact bottom height (+230 offset) to the Viewer's #Iframe
+  const syncHeightWithViewer = () => {
+    const center = document.querySelector('center');
+    if (center) center.style.transform = 'none';
+
+    let bottom = 0;
+    document.querySelectorAll('.abcde img, .abcde span, .abcde i, .abcde button').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.height > 0 && r.bottom > bottom) {
+        bottom = r.bottom + window.scrollY;
+      }
+    });
+
+    if (bottom > 0) {
+      window.parent.postMessage({
+        type: 'setIframeHeight',
+        height: Math.ceil(bottom) + 230
+      }, '*');
+    }
+  };
+
+  window.addEventListener('load', syncHeightWithViewer);
+  window.addEventListener('resize', syncHeightWithViewer);
+  if (document.fonts) document.fonts.ready.then(syncHeightWithViewer);
+  document.querySelectorAll('img').forEach((img) => {
+    if (!img.complete) img.addEventListener('load', syncHeightWithViewer);
+  });
+  new ResizeObserver(syncHeightWithViewer).observe(document.body);
+  setTimeout(syncHeightWithViewer, 100);
+  setTimeout(syncHeightWithViewer, 600);
+})();
+</script>
+
+<script>
+(() => {
+  if (window.self === window.top) return;
+
+  const pWin = window.parent;
+  const STOP_OFFSET_PX = 23;
+  const REBOUND_STEPS = 1;
+
+  let reboundTimer = null;
+
+  try {
+    const parentFrame = pWin.document.getElementById('Iframe');
+    if (parentFrame) {
+      parentFrame.style.setProperty('pointer-events', 'auto', 'important');
+    }
+  } catch (e) {}
+
+  const iframeOverride = document.createElement('style');
+  iframeOverride.textContent = `
+    html, body {
+      overflow: visible !important;
+      height: auto !important;
+      min-height: 0 !important;
+    }
+    #custom-scroll-track { display: none !important; }
+    center { transform: none !important; }
+  `;
+  document.head.appendChild(iframeOverride);
+
+  const syncHeightWithViewer = () => {
+    const center = document.querySelector('center');
+    if (center) center.style.transform = 'none';
+
+    let bottom = 0;
+    document.querySelectorAll('.abcde img, .abcde span, .abcde i, .abcde button').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.height > 0 && r.bottom > bottom) {
+        bottom = r.bottom + window.scrollY;
+      }
+    });
+
+    if (bottom > 0) {
+      pWin.postMessage({
+        type: 'setIframeHeight',
+        height: Math.ceil(bottom) + 230
+      }, '*');
+    }
+  };
+
+  window.addEventListener('load', syncHeightWithViewer);
+  window.addEventListener('resize', syncHeightWithViewer);
+  if (document.fonts) document.fonts.ready.then(syncHeightWithViewer);
+  document.querySelectorAll('img').forEach((img) => {
+    if (!img.complete) img.addEventListener('load', syncHeightWithViewer);
+  });
+  new ResizeObserver(syncHeightWithViewer).observe(document.body);
+  setTimeout(syncHeightWithViewer, 100);
+  setTimeout(syncHeightWithViewer, 600);
+
+  const getWheelMaxScroll = () => {
+    const iframe = pWin.document.getElementById('Iframe');
+    const bottom = iframe
+      ? (iframe.getBoundingClientRect().bottom + pWin.scrollY)
+      : pWin.document.documentElement.scrollHeight;
+    return Math.max(0, Math.ceil(bottom - pWin.innerHeight) - STOP_OFFSET_PX);
+  };
+
+  const startRebound = () => {
+    if (reboundTimer) return;
+    let stepsLeft = REBOUND_STEPS;
+
+    reboundTimer = setInterval(() => {
+      if (stepsLeft <= 0 || pWin.scrollY <= 0) {
+        clearInterval(reboundTimer);
+        reboundTimer = null;
+        return;
+      }
+
+      pWin.dispatchEvent(new WheelEvent('wheel', {
+        deltaY: -1,
+        deltaMode: 0,
+        bubbles: true,
+        cancelable: true
+      }));
+
+      stepsLeft--;
+    }, 1);
+  };
+
+  const handleWheel = (e, isFromParent) => {
+    if (!e.isTrusted || e.ctrlKey) return;
+
+    if (!isFromParent) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+
+    if (reboundTimer) {
+      if (e.deltaY < 0) {
+        clearInterval(reboundTimer);
+        reboundTimer = null;
+      } else {
+        if (isFromParent) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+        return;
+      }
+    }
+
+    const maxScroll = getWheelMaxScroll();
+
+    if (e.deltaY > 0 && maxScroll > REBOUND_STEPS && pWin.scrollY >= maxScroll) {
+      if (isFromParent) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+      startRebound();
+      return;
+    }
+
+    if (!isFromParent) {
+      pWin.dispatchEvent(new WheelEvent('wheel', {
+        deltaX: e.deltaX,
+        deltaY: e.deltaY,
+        deltaMode: e.deltaMode,
+        bubbles: true,
+        cancelable: true
+      }));
+    }
+  };
+
+  window.addEventListener('wheel', (e) => handleWheel(e, false), { passive: false, capture: true });
+  pWin.addEventListener('wheel', (e) => handleWheel(e, true), { passive: false, capture: true });
+
+  setInterval(() => {
+    if (reboundTimer) return;
+    const maxScroll = getWheelMaxScroll();
+    if (maxScroll > REBOUND_STEPS && pWin.scrollY >= maxScroll) {
+      startRebound();
+    }
+  }, 20);
 })();
 </script>
