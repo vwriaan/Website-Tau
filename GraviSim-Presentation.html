@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Riaan van Wyk | GraviSim</title>
+
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./favicon.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=TikTok+Sans:opsz,wght@12..36,300..900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg: #242728;
+        --accent: #33a6ff;
+        --accent-hover: #66bdff;
+        --text: #ffffff;
+        --muted: #fff;
+        scroll-behavior: auto;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "TikTok Sans", system-ui, sans-serif;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+      .page-wrap {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 28px 24px 72px;
+      }
+
+      .top-bar {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 20px;
+      }
+
+      .btn-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 22px;
+        border: none;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff;
+        font-family: "TikTok Sans", system-ui, sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background-color 0.2s ease, transform 0.15s ease;
+      }
+
+      .btn-pill:hover {
+        background: var(--accent-hover);
+        transform: translateY(-1px);
+      }
+
+      h1.project-title {
+        margin: 0 0 18px;
+        font-size: 37px;
+        line-height: 1.2;
+        font-weight: 700;
+        color: #fff;
+      }
+
+      .highlight {
+        color: var(--accent);
+      }
+
+      .project-desc {
+        max-width: 68ch;
+        margin: 0 0 18px;
+        font-size: 15px;
+        line-height: 1.6;
+        color: var(--text);
+      }
+
+      .tags {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0px 0 2px;
+      }
+
+      .tag {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .meta {
+        margin: 0 0 26px;
+        font-size: 15px;
+        font-style: italic;
+        line-height: 1.6;
+        color: var(--muted);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 36px;
+      }
+
+      .section-label {
+        margin: 0 0 18px;
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .figure {
+        margin: 0 0 36px;
+      }
+
+      .figure img {
+        display: block;
+        width: 100%;
+            min-width: 100%;
+          max-width: 100%;
+        
+        height: auto;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .figure figcaption {
+        margin-top: 8px;
+        font-size: 15px;
+        font-style: italic;
+        line-height: 1.4;
+        color: var(--muted);
+      }
+
+      /* Custom Scrollbar (Desktop only) */
+      #custom-scroll-track {
+        position: fixed;
+        top: 4px;
+        bottom: 4px;
+        right: 4px;
+        width: 8px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 999px;
+        z-index: 2147483646;
+        transition: width 0.15s ease, background-color 0.15s ease;
+      }
+
+      #custom-scroll-track:hover,
+      #custom-scroll-track.dragging {
+        width: 12px;
+        background: rgba(255, 255, 255, 0.16);
+        cursor: pointer;
+      }
+
+      #custom-scroll-thumb {
+        position: absolute;
+        top: 0;
+        left: 2px;
+        right: 2px;
+        height: 50px;
+        background: var(--accent);
+        border-radius: 999px;
+        cursor: grab;
+        user-select: none;
+        transition: background-color 0.15s ease;
+      }
+
+      #custom-scroll-thumb:hover,
+      #custom-scroll-track.dragging #custom-scroll-thumb {
+        background: var(--accent-hover);
+      }
+
+      #custom-scroll-track.dragging #custom-scroll-thumb {
+        cursor: grabbing;
+      }
+
+      /* Lightbox */
+      #viewer-lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: none;
+        justify-content: center;
+        align-items: center;
+        padding: 24px;
+        background: rgba(36, 39, 40, 0.98);
+        cursor: zoom-out;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+
+      #viewer-lightbox.is-open {
+        display: flex;
+        opacity: 1;
+      }
+
+      #viewer-lightbox img {
+        max-width: 90vw;
+        max-height: 90vh;
+        border-radius: 8px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+        object-fit: contain;
+        transform: scale(0.96);
+        transition: transform 0.2s ease;
+      }
+
+      #viewer-lightbox.is-open img {
+        transform: scale(1);
+      }
+
+      #viewer-lightbox .lightbox-close {
+        position: fixed;
+        top: 20px;
+        right: 28px;
+        background: transparent;
+        border: none;
+        color: #fff;
+        font-size: 42px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 4px 10px;
+        transition: color 0.15s ease, transform 0.15s ease;
+      }
+
+      #viewer-lightbox .lightbox-close:hover {
+        color: #ff4d4d;
+        transform: scale(1.2);
+      }
+
+      @media (max-width: 768px), (pointer: coarse) {
+        .page-wrap {
+          padding: 20px 16px 48px;
+        }
+        h1.project-title {
+          font-size: 30px;
+        }
+        .figure img {
+          max-width: 100%;
+          cursor: default;
+        }
+        #custom-scroll-track {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="page-wrap">
+      <div class="top-bar">
+        
+      </div>
+
+      <h1 class="project-title">
+        <span class="highlight">GraviSim:</span> 2D Orbital Gravity Simulator
+      </h1>
+
+      <p style='display:inline !important;' class="project-desc"><br>
+        GraviSim: 2D Orbital Gravity Simulator is an interactive, real-time physics simulation built
+        in Python using Ursina (+ custom CPU-based per-pixel renderer) and Tkinter. The application
+        models dynamic two-body orbital mechanics governed by gravitational force calculations and
+        custom velocity vectors. Users can seamlessly manipulate the environment on the fly through
+        a control panel to apply preset orbital configurations or inject custom parameters like
+        mass, radius, position, and velocity. The visual experience is enhanced by a white trail
+        tracking system that maps the progressive trajectory of the celestial bodies over time.
+      </p>
+
+
+        <span class="tags tag">Python</span>
+        <span class="tags tag">Physics</span>
+        <span class="tags tag">Graphics</span>
+        <span class="tags tag">Ursina</span>
+
+
+      <div class="meta"><br><br>
+        My name: Riaan van Wyk<br />
+        GitHub username: vwriaan<br />
+        edX Username: riaanvanwyk0810<br />
+        Potchefstroom, South Africa<br />
+        Date: 2026/07/13
+      </div>
+
+      <div class="actions">
+        <button
+          type="button"
+          class="btn-pill"
+          onclick="goto('https://github.com/vwriaan/orbital-gravity-sim')"
+        >
+          Back to GitHub
+        </button>
+        <button
+          type="button"
+          class="btn-pill"
+          onclick="Download('https://github.com/vwriaan/orbital-gravity-sim/archive/refs/heads/main.zip')"
+        >
+          Download Project
+        </button>
+      </div>
+
+      <h2 class="section-label">Presentation images:</h2>
+
+      <figure class="figure">
+        <img
+          src="https://riaanvanwyk.vercel.app/GraviSim_images/fig1.png"
+          alt="Fig. 1.1"
+          onclick="openLightbox(this.src)"
+        />
+        <figcaption>Fig. 1.1 - Smaller blue and bigger red object orbiting around each other</figcaption>
+      </figure>
+
+      <figure class="figure">
+        <img
+          src="https://riaanvanwyk.vercel.app/GraviSim_images/fig2.png"
+          alt="Fig. 1.2"
+          onclick="openLightbox(this.src)"
+        />
+        <figcaption>Fig. 1.2 - Smaller pink object orbiting around bigger stationary teal object</figcaption>
+      </figure>
+
+      <figure class="figure">
+        <img
+          src="https://riaanvanwyk.vercel.app/GraviSim_images/fig3.png"
+          alt="Fig. 1.3"
+          onclick="openLightbox(this.src)"
+        />
+        <figcaption>Fig. 1.3 - Small green planet orbiting circularly around yellow "sun"</figcaption>
+      </figure>
+
+      <figure class="figure">
+        <img
+          src="https://riaanvanwyk.vercel.app/GraviSim_images/fig4.png"
+          alt="Fig. 1.4"
+          onclick="openLightbox(this.src)"
+        />
+        <figcaption>Fig. 1.4 - 2 Objects with identical weight &amp; radius crashing into each other</figcaption>
+      </figure>
+
+      <figure class="figure">
+        <img
+          src="https://riaanvanwyk.vercel.app/GraviSim_images/fig5.png"
+          alt="Fig. 1.5"
+          onclick="openLightbox(this.src)"
+        />
+        <figcaption>Fig. 1.5 - 2 Small objects with identical weight &amp; radius with highly irregular orbit</figcaption>
+      </figure>
+
+      <figure class="figure">
+        <img
+          src="https://riaanvanwyk.vercel.app/GraviSim_images/fig6.png"
+          alt="Fig. 1.6"
+          onclick="openLightbox(this.src)"
+        />
+        <figcaption>Fig. 1.6 - Tiny maroon planet orbiting irregularly around immovable orange "sun"</figcaption>
+      </figure>
+    </main>
+
+    <!-- Custom Scrollbar -->
+    <div id="custom-scroll-track" aria-hidden="true">
+      <div id="custom-scroll-thumb"></div>
+    </div>
+
+    <!-- Lightbox -->
+    <div id="viewer-lightbox" role="dialog" aria-modal="true">
+      <button class="lightbox-close" type="button" aria-label="Close">&times;</button>
+      <img alt="Expanded preview" />
+    </div>
+
+    <script>
+      function cv() {
+        window.open("./cv.html", "_blank");
+      }
+
+      function goto(site) {
+        const form = document.createElement("form");
+        form.method = "GET";
+        form.action = "https://riaanvanwyk.vercel.app/goto.html";
+        form.target = "_self";
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = "site";
+        input.value = site;
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+        form.remove();
+      }
+
+      function Download(site) {
+        const form = document.createElement("form");
+        form.method = "GET";
+        form.action = "https://riaanvanwyk.vercel.app/goto.html";
+        form.target = "_top";
+        for (const [name, value] of Object.entries({
+          site,
+          download: "y",
+          back: window.location.href,
+        })) {
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = name;
+          input.value = value;
+          form.appendChild(input);
+        }
+        document.body.appendChild(form);
+        form.submit();
+        form.remove();
+      }
+
+      const isDesktop = !window.matchMedia("(pointer: coarse), (max-width: 768px)").matches;
+
+      // Lightbox (desktop only)
+      const lightbox = document.getElementById("viewer-lightbox");
+      const lightboxImg = lightbox.querySelector("img");
+      const closeBtn = lightbox.querySelector(".lightbox-close");
+
+      function openLightbox(src) {
+        if (!isDesktop) return;
+        lightboxImg.src = src;
+        lightbox.classList.add("is-open");
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove("is-open");
+        setTimeout(() => {
+          if (!lightbox.classList.contains("is-open")) lightboxImg.src = "";
+        }, 200);
+      }
+
+      closeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeLightbox();
+      });
+      lightbox.addEventListener("click", closeLightbox);
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && lightbox.classList.contains("is-open")) closeLightbox();
+      });
+
+      // Custom desktop scrollbar synced to pure native scrolling
+      if (isDesktop) {
+        const track = document.getElementById("custom-scroll-track");
+        const thumb = document.getElementById("custom-scroll-thumb");
+        const THUMB_HEIGHT = 50;
+
+        const getMaxScroll = () =>
+          Math.max(0, Math.ceil(document.documentElement.scrollHeight - window.innerHeight));
+
+        const syncThumb = () => {
+          const maxScroll = getMaxScroll();
+          if (maxScroll <= 1) {
+            track.style.display = "none";
+            return;
+          }
+          track.style.display = "block";
+          const trackHeight = track.getBoundingClientRect().height;
+          const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+          thumb.style.transform = `translateY(${ratio * (trackHeight - THUMB_HEIGHT)}px)`;
+        };
+
+        let isDragging = false;
+        let startY = 0;
+        let startScrollY = 0;
+
+        thumb.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          isDragging = true;
+          startY = e.clientY;
+          startScrollY = window.scrollY;
+          track.classList.add("dragging");
+        });
+
+        window.addEventListener("mousemove", (e) => {
+          if (!isDragging) return;
+          const scrollable = track.getBoundingClientRect().height - THUMB_HEIGHT;
+          if (scrollable <= 0) return;
+          const maxScroll = getMaxScroll();
+          const next = Math.min(
+            Math.max(startScrollY + ((e.clientY - startY) / scrollable) * maxScroll, 0),
+            maxScroll
+          );
+          window.scrollTo({ top: next, behavior: "instant" });
+        });
+
+        window.addEventListener("mouseup", () => {
+          if (!isDragging) return;
+          isDragging = false;
+          track.classList.remove("dragging");
+        });
+
+        track.addEventListener("mousedown", (e) => {
+          if (e.target === thumb) return;
+          const rect = track.getBoundingClientRect();
+          const ratio = Math.min(Math.max((e.clientY - rect.top) / rect.height, 0), 1);
+          window.scrollTo({ top: ratio * getMaxScroll(), behavior: "instant" });
+        });
+
+        window.addEventListener("scroll", syncThumb, { passive: true });
+        window.addEventListener("resize", syncThumb);
+        window.addEventListener("load", syncThumb);
+        new ResizeObserver(syncThumb).observe(document.body);
+        syncThumb();
+      }
+    </script>
+  </body>
+</html>
