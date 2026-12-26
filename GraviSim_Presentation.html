@@ -2,6 +2,40 @@
 
 <!DOCTYPE html>
 <script>
+(() => {
+  if (window.self === window.top) return;
+
+  // 1. Block all later scripts on this page from attaching conflicting wheel listeners
+  const realAddEventListener = EventTarget.prototype.addEventListener;
+  EventTarget.prototype.addEventListener = function (type, listener, options) {
+    if (type === "wheel") return;
+    return realAddEventListener.call(this, type, listener, options);
+  };
+
+  // 2. Block the 1ms / 20ms rebound timers
+  const realSetInterval = window.setInterval;
+  window.setInterval = function (fn, delay, ...args) {
+    if (delay <= 50) return 0;
+    return realSetInterval.call(this, fn, delay, ...args);
+  };
+
+  // 3. Register the ONLY wheel handler (cleanly forwards to parent viewer)
+  realAddEventListener.call(
+    window,
+    "wheel",
+    (e) => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      let deltaY = e.deltaY;
+      if (e.deltaMode === 1) deltaY *= 32;
+      else if (e.deltaMode === 2) deltaY *= window.innerHeight;
+      window.parent.postMessage({ type: "parentWheel", deltaY }, "*");
+    },
+    { passive: false }
+  );
+})();
+</script>
+<script>
   window.addEventListener("wheel", (e) => {
     if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     e.preventDefault();
