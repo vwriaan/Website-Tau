@@ -3,6 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" id="viewport-meta" />
+<script>
+  (() => {
+    const isPhone = window.matchMedia("(max-width: 768px) and (pointer: coarse)").matches;
+    if (isPhone) {
+      document
+        .getElementById("viewport-meta")
+        .setAttribute("content", "width=device-width, initial-scale=0.9");
+    }
+  })();
+</script>
     <title>Riaan van Wyk | Software Engineer</title>
 
     <link rel="icon" type="image/png" href="./favicon.png" />
