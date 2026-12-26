@@ -601,3 +601,11 @@
   });
 })();
 </script>
+
+<script>
+  window.addEventListener("message", (e) => {
+    if (e.data?.type === "parentWheel" && typeof e.data.deltaY === "number") {
+      window.scrollBy({ top: e.data.deltaY, behavior: "instant" });
+    }
+  });
+</script>
