@@ -77,7 +77,6 @@
         overscroll-behavior: none;
         overflow-x: clip;
         overflow-y: auto;
-        scroll-behavior: auto;
         scrollbar-width: none;
         -ms-overflow-style: none;
         -webkit-overflow-scrolling: touch;
@@ -262,6 +261,7 @@
         if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 
         const BASE_ORIGIN = "https://riaanvanwyk.vercel.app";
+        const DEFAULT_PAGE = "GraviSim_Presentation.html"; // set to "" to require ?page.html
         const isDesktop = !window.matchMedia("(pointer: coarse), (max-width: 768px)").matches;
         const iframe = document.getElementById("Iframe");
         const msg = document.getElementById("msg");
@@ -282,30 +282,25 @@
         });
 
         // 2. Load target URL into iframe
-const DEFAULT_PAGE = "GraviSim_Presentation.html"; // change this or set to "" to require a query param
+        let raw = (location.search.slice(1) || location.hash.slice(1)).trim();
+        try {
+          raw = decodeURIComponent(raw);
+        } catch {}
 
-let raw = (location.search.slice(1) || location.hash.slice(1)).trim();
-try {
-  raw = decodeURIComponent(raw);
-} catch {}
+        if (!raw && DEFAULT_PAGE) raw = DEFAULT_PAGE;
 
-if (!raw && DEFAULT_PAGE) {
-  raw = DEFAULT_PAGE;
-}
-
-if (!raw) {
-  msg.textContent = `Usage: ${location.pathname}?GraviSim_Presentation.html (current URL: ${location.href})`;
-  msg.hidden = false;
-} else if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(raw) && !/^https?:\/\//i.test(raw)) {
-  msg.textContent = "Invalid URL scheme.";
-  msg.hidden = false;
-} else {
-  const targetUrl = /^https?:\/\//i.test(raw)
-    ? raw
-    : BASE_ORIGIN + (raw.startsWith("/") ? raw : "/" + raw);
-  iframe.src = targetUrl;
-  msg.hidden = true;
-}
+        if (!raw) {
+          msg.textContent = `Usage: ${location.pathname}?GraviSim_Presentation.html`;
+          msg.hidden = false;
+        } else if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(raw) && !/^https?:\/\//i.test(raw)) {
+          msg.textContent = "Invalid URL scheme.";
+          msg.hidden = false;
+        } else {
+          iframe.src = /^https?:\/\//i.test(raw)
+            ? raw
+            : BASE_ORIGIN + (raw.startsWith("/") ? raw : "/" + raw);
+          msg.hidden = true;
+        }
 
         // 3. Lightbox
         const lightbox = document.getElementById("viewer-lightbox");
@@ -340,20 +335,13 @@ if (!raw) {
           }
         });
 
-        // 5. Single smooth-scroll & custom scrollbar controller (desktop only)
+        // 5. Passive custom scrollbar synced to native scroll (desktop only)
         const track = document.getElementById("custom-scroll-track");
         const thumb = document.getElementById("custom-scroll-thumb");
         const THUMB_HEIGHT = 50;
-        const EASE = 0.14;
 
-        let targetY = window.scrollY;
-        let currentY = window.scrollY;
-        let rafId = null;
-
-        const getMaxScroll = () => {
-          const docHeight = document.documentElement.scrollHeight;
-          return Math.max(0, Math.ceil(docHeight - window.innerHeight));
-        };
+        const getMaxScroll = () =>
+          Math.max(0, Math.ceil(document.documentElement.scrollHeight - window.innerHeight));
 
         const syncThumb = () => {
           if (!isDesktop || !track || !thumb) return;
@@ -369,56 +357,6 @@ if (!raw) {
         };
 
         if (isDesktop) {
-          const tick = () => {
-            const maxScroll = getMaxScroll();
-            targetY = Math.min(Math.max(targetY, 0), maxScroll);
-            const diff = targetY - currentY;
-
-            if (Math.abs(diff) < 0.5) {
-              currentY = targetY;
-              window.scrollTo(0, Math.round(currentY));
-              syncThumb();
-              rafId = null;
-              return;
-            }
-
-            currentY += diff * EASE;
-            window.scrollTo(0, Math.round(currentY));
-            syncThumb();
-            rafId = requestAnimationFrame(tick);
-          };
-
-          const onWheel = (e) => {
-            if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-            e.preventDefault();
-
-            let delta = e.deltaY;
-            if (e.deltaMode === 1) delta *= 32;
-            else if (e.deltaMode === 2) delta *= window.innerHeight;
-
-            const maxScroll = getMaxScroll();
-            if (!rafId) targetY = currentY = Math.min(Math.max(window.scrollY, 0), maxScroll);
-            targetY = Math.min(Math.max(targetY + delta, 0), maxScroll);
-
-            if (!rafId) rafId = requestAnimationFrame(tick);
-          };
-
-          window.addEventListener("wheel", onWheel, { passive: false });
-
-          // Forward wheel events from same-origin iframes
-          iframe.addEventListener("load", () => {
-            try {
-              const doc = iframe.contentDocument || iframe.contentWindow.document;
-              doc.documentElement.style.overflow = "hidden";
-              doc.body.style.overflow = "hidden";
-              iframe.contentWindow.addEventListener("wheel", onWheel, { passive: false });
-            } catch {
-              // Cross-origin iframe: leave pointer-events intact so links/buttons still work.
-            }
-            syncThumb();
-          });
-
-          // Scrollbar drag & track jump
           let isDragging = false;
           let startY = 0;
           let startScrollY = 0;
@@ -435,14 +373,11 @@ if (!raw) {
             if (!isDragging) return;
             const scrollable = track.getBoundingClientRect().height - THUMB_HEIGHT;
             if (scrollable <= 0) return;
-            const maxScroll = getMaxScroll();
             const next = Math.min(
-              Math.max(startScrollY + ((e.clientY - startY) / scrollable) * maxScroll, 0),
-              maxScroll
+              Math.max(startScrollY + ((e.clientY - startY) / scrollable) * getMaxScroll(), 0),
+              getMaxScroll()
             );
-            targetY = currentY = next;
-            window.scrollTo(0, Math.round(next));
-            syncThumb();
+            window.scrollTo(0, next);
           });
 
           window.addEventListener("mouseup", () => {
@@ -455,25 +390,20 @@ if (!raw) {
             if (e.target === thumb) return;
             const rect = track.getBoundingClientRect();
             const ratio = Math.min(Math.max((e.clientY - rect.top) / rect.height, 0), 1);
-            targetY = ratio * getMaxScroll();
-            if (!rafId) {
-              currentY = window.scrollY;
-              rafId = requestAnimationFrame(tick);
-            }
+            window.scrollTo(0, ratio * getMaxScroll());
           });
 
           window.addEventListener("scroll", syncThumb, { passive: true });
           window.addEventListener("resize", syncThumb);
+          iframe.addEventListener("load", syncThumb);
           new ResizeObserver(syncThumb).observe(iframe);
           syncThumb();
         }
 
-        // 6. Optional section scroll helper & contact form handler
+        // 6. Optional section scroll helpers & contact form handler
         const scrollToSection = (id) => {
           const el = document.getElementById(id);
-          if (!el) return;
-          const y = Math.max(0, el.offsetTop - 10);
-          window.scrollTo({ top: y, behavior: "smooth" });
+          if (el) window.scrollTo({ top: Math.max(0, el.offsetTop - 10), behavior: "smooth" });
         };
 
         window.portfolio = () => scrollToSection("portfolio");
