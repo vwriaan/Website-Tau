@@ -282,20 +282,30 @@
         });
 
         // 2. Load target URL into iframe
-        let raw = location.search.slice(1) + location.hash;
-        try {
-          raw = decodeURIComponent(raw);
-        } catch {}
+const DEFAULT_PAGE = "GraviSim_Presentation.html"; // change this or set to "" to require a query param
 
-        if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(raw) && !/^https?:\/\//i.test(raw)) {
-          msg.textContent = "Invalid URL scheme.";
-          msg.hidden = false;
-        } else {
-          const targetUrl = /^https?:\/\//i.test(raw)
-            ? raw
-            : BASE_ORIGIN + (raw.startsWith("/") ? raw : "/" + raw);
-          iframe.src = targetUrl;
-        }
+let raw = (location.search.slice(1) || location.hash.slice(1)).trim();
+try {
+  raw = decodeURIComponent(raw);
+} catch {}
+
+if (!raw && DEFAULT_PAGE) {
+  raw = DEFAULT_PAGE;
+}
+
+if (!raw) {
+  msg.textContent = `Usage: ${location.pathname}?GraviSim_Presentation.html (current URL: ${location.href})`;
+  msg.hidden = false;
+} else if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(raw) && !/^https?:\/\//i.test(raw)) {
+  msg.textContent = "Invalid URL scheme.";
+  msg.hidden = false;
+} else {
+  const targetUrl = /^https?:\/\//i.test(raw)
+    ? raw
+    : BASE_ORIGIN + (raw.startsWith("/") ? raw : "/" + raw);
+  iframe.src = targetUrl;
+  msg.hidden = true;
+}
 
         // 3. Lightbox
         const lightbox = document.getElementById("viewer-lightbox");
