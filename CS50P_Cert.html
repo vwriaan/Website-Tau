@@ -170,32 +170,32 @@ function goto(site) {
 	}
 	@media (min-width: 450px) and (max-width: 475px) {
 		.site {
-			margin-left: 130px !important;
+			margin-left: 30px !important;
 		}
 	}
 	@media (min-width: 430px) and (max-width: 449px) {
 		.site {
-			margin-left: 150px !important;
+			margin-left: 50px !important;
 		}
 	}
         @media (min-width: 410px) and (max-width: 429px) {
 		.site {
-			margin-left: 165px !important;
+			margin-left: 65px !important;
 		}
 	}
 	@media (min-width: 400px) and (max-width: 409px) {
 		.site {
-			margin-left: 185px !important;
+			margin-left: 85px !important;
 		}
 	}
 	@media (min-width: 380px) and (max-width: 399px) {
 		.site {
-			margin-left: 200px !important;
+			margin-left: 100px !important;
 		}
 	}
         @media (min-width: 360px) and (max-width: 379px) {
 		.site {
-			margin-left: 210px !important;
+			margin-left: 110px !important;
 		}
 	}
 	</style>
@@ -227,7 +227,7 @@ function goto(site) {
 		padding-left: 5vw !important;
 		}
         *{
-            background-color: #242728 !important;
+            background-color: rgb(36, 39, 40) !important;
 			
             
         }
@@ -770,11 +770,11 @@ class="hfeed site" id="page">
 					  
 					  
 					  </style>
-                      <span class='abcde' style='float:left;text-align:left;z-index:9999;margin-left:60px;font-family:"TikTok Sans";font-size:37px;color:#fff;line-height: 0.6;'>
+                      <span class='abcde' style='float:left;text-align:left;z-index:9999;margin-left:60px;font-family:"TikTok Sans";font-size:37px;color:#fff;line-height: 0.6;'><span class='highlight'></span>
                       <br><br><br>
                       <span class='defg' style='display:table !important;font-size:15px;font-weight: 400;line-height: 1.5;margin-top:-30px !important'>
 					  
-					
+					  
 
 
 
@@ -795,7 +795,7 @@ class="hfeed site" id="page">
 						  
 						  </style>
                           
-                          
+                         
                           
                           
 						  
@@ -844,12 +844,8 @@ class="hfeed site" id="page">
   }
 </script>
                           
-						  <br><img style='cursor:pointer !important;margin-top:-150px !important;width:72%;margin-left:-100px' onclick="openLightbox(this.src)" class='llll' src="https://riaanvanwyk.vercel.app/cs50pcert.png"><span style='font-size:15px !important;font-weight: 400 !important;'><br><i><br><br><br><br><br><br>&nbsp&nbsp&nbsp&nbsp</i></span><i style='font-size: 47px !important'><br>&nbsp</i>
-						 
+						  <br><img style='cursor:pointer !important' onclick="openLightbox(this.src)" class='llll' src="https://riaanvanwyk.vercel.app/cs50pcert.png"><span style='font-size:15px !important;font-weight: 400 !important;'><br><i>&nbsp&nbsp&nbsp&nbsp</i></span><i style='font-size: 47px !important'><br>&nbsp</i>
 						  
-						  
-						  
-						  </i></span><i style='font-size: 47px !important'><br><br><br>&nbsp</i>
                       
                       </span>
                       
@@ -858,15 +854,13 @@ class="hfeed site" id="page">
 					
       
       
-      </p><br><br><br><br><br>
+      </p><br><br><br>
       
       </div>
 
 		</section> </body>
       
-      <span style='font-size:15px !important;display:block !important;'><p style='font-size:15px !important' >&nbsp<br></p><br><p style='font-size:15px !important' >&nbsp<br></p><br><p style='font-size:15px !important' >&nbsp<br></p><br><p style='font-size:15px !important' >&nbsp<br></p><br></span>
-						<span style='font-size:15px !important;display:block !important;'><p style='font-size:15px !important' >&nbsp<br></p><br><p style='font-size:15px !important' >&nbsp<br></p><br><p style='font-size:15px !important' >&nbsp<br></p><br><p style='font-size:15px !important' >&nbsp<br></p><br></span>
-
+    
 
 			
         
@@ -1026,25 +1020,16 @@ class="hfeed site" id="page">
   document.head.appendChild(iframeOverride);
 
   // 4. Report exact bottom height (+190 offset) to the Viewer's #Iframe
-  const syncHeightWithViewer = () => {
-    const center = document.querySelector('center');
-    if (center) center.style.transform = 'none';
+ const syncHeightWithViewer = () => {
+  const items = [...document.querySelectorAll('.abcde img, .abcde span')].filter(
+    (el) => el.getBoundingClientRect().height > 0 && el.textContent.trim() !== '' || el.tagName === 'IMG'
+  );
+  const last = items[items.length - 1];
+  if (!last) return;
 
-    let bottom = 0;
-    document.querySelectorAll('.abcde img, .abcde span, .abcde i, .abcde button').forEach((el) => {
-      const r = el.getBoundingClientRect();
-      if (r.height > 0 && r.bottom > bottom) {
-        bottom = r.bottom + window.scrollY;
-      }
-    });
-
-    if (bottom > 0) {
-      window.parent.postMessage({
-        type: 'setIframeHeight',
-        height: Math.ceil(bottom) + 230
-      }, '*');
-    }
-  };
+  const bottom = Math.ceil(last.getBoundingClientRect().bottom + window.scrollY);
+  window.parent.postMessage({ type: 'setIframeHeight', height: bottom + 24 }, '*');
+};
 
   window.addEventListener('load', syncHeightWithViewer);
   window.addEventListener('resize', syncHeightWithViewer);
@@ -1118,25 +1103,16 @@ class="hfeed site" id="page">
   document.head.appendChild(iframeOverride);
 
   // 2. Sync exact project bottom height with p.html
-  const syncHeightWithViewer = () => {
-    const center = document.querySelector('center');
-    if (center) center.style.transform = 'none';
+ const syncHeightWithViewer = () => {
+  const items = [...document.querySelectorAll('.abcde img, .abcde span')].filter(
+    (el) => el.getBoundingClientRect().height > 0 && el.textContent.trim() !== '' || el.tagName === 'IMG'
+  );
+  const last = items[items.length - 1];
+  if (!last) return;
 
-    let bottom = 0;
-    document.querySelectorAll('.abcde img, .abcde span, .abcde i, .abcde button').forEach((el) => {
-      const r = el.getBoundingClientRect();
-      if (r.height > 0 && r.bottom > bottom) {
-        bottom = r.bottom + window.scrollY;
-      }
-    });
-
-    if (bottom > 0) {
-      pWin.postMessage({
-        type: 'setIframeHeight',
-        height: Math.ceil(bottom) + 230
-      }, '*');
-    }
-  };
+  const bottom = Math.ceil(last.getBoundingClientRect().bottom + window.scrollY);
+  window.parent.postMessage({ type: 'setIframeHeight', height: bottom + 24 }, '*');
+};
 
   window.addEventListener('load', syncHeightWithViewer);
   window.addEventListener('resize', syncHeightWithViewer);
