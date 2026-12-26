@@ -532,3 +532,72 @@
     </script>
   </body>
 </html>
+
+<script>
+(() => {
+  const iframe = document.getElementById("Iframe");
+
+  // 1. Unlock native scrolling & override Bootstrap's scroll-behavior: smooth
+  const style = document.createElement("style");
+  style.textContent = `
+    :root, html {
+      scroll-behavior: auto !important;
+      overflow-x: clip !important;
+      overflow-y: auto !important;
+      height: auto !important;
+      overscroll-behavior: none !important;
+    }
+    body {
+      overflow-x: clip !important;
+      overflow-y: visible !important;
+      height: auto !important;
+      min-height: 100vh !important;
+    }
+  `;
+  document.head.appendChild(style);
+
+  // 2. Helper to apply instant native scroll
+  const scrollByWheel = (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    let delta = e.deltaY;
+    if (e.deltaMode === 1) delta *= 32;
+    else if (e.deltaMode === 2) delta *= window.innerHeight;
+    window.scrollBy({ top: delta, behavior: "instant" });
+  };
+
+  // 3. Attach wheel listener inside #Iframe (same-origin)
+  const bindIframeWheel = () => {
+    if (!iframe) return;
+    try {
+      const doc = iframe.contentDocument || iframe.contentWindow.document;
+      const win = iframe.contentWindow;
+      if (doc.documentElement) doc.documentElement.style.overflow = "hidden";
+      if (doc.body) doc.body.style.overflow = "hidden";
+
+      const forward = (e) => {
+        e.preventDefault();
+        scrollByWheel(e);
+      };
+      win.addEventListener("wheel", forward, { capture: true, passive: false });
+      doc.addEventListener("wheel", forward, { capture: true, passive: false });
+    } catch {
+      // Cross-origin iframe: browsers block injecting listeners inside it.
+      // If the iframe swallows your mouse wheel and you don't need clicks inside it,
+      // uncomment the line below:
+      // iframe.style.pointerEvents = "none";
+    }
+  };
+
+  if (iframe) {
+    iframe.addEventListener("load", bindIframeWheel);
+    bindIframeWheel();
+  }
+
+  // 4. Optional fallback: if the embedded page posts wheel deltas out
+  window.addEventListener("message", (e) => {
+    if (e.data?.type === "parentWheel" && typeof e.data.deltaY === "number") {
+      window.scrollBy({ top: e.data.deltaY, behavior: "instant" });
+    }
+  });
+})();
+</script>
