@@ -287,10 +287,7 @@
           raw = decodeURIComponent(raw);
         } catch {}
 
-        if (!raw) {
-          msg.textContent = "Usage: p?GraviSim_Presentation.html";
-          msg.hidden = false;
-        } else if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(raw) && !/^https?:\/\//i.test(raw)) {
+        if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(raw) && !/^https?:\/\//i.test(raw)) {
           msg.textContent = "Invalid URL scheme.";
           msg.hidden = false;
         } else {
