@@ -1,6 +1,16 @@
 
 
 <!DOCTYPE html>
+<script>
+  window.addEventListener("wheel", (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    let deltaY = e.deltaY;
+    if (e.deltaMode === 1) deltaY *= 32;
+    else if (e.deltaMode === 2) deltaY *= window.innerHeight;
+    window.parent.postMessage({ type: "parentWheel", deltaY }, "*");
+  }, { passive: false });
+</script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=TikTok+Sans:opsz,wght@12..36,300..900&display=swap');
 </style>
@@ -1228,4 +1238,14 @@ Date: 2026/07/13<br></i>
     window.addEventListener('load', adjustHeroMargin);
   }
 })();
+</script>
+<script>
+  window.addEventListener("wheel", (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    let deltaY = e.deltaY;
+    if (e.deltaMode === 1) deltaY *= 32;
+    else if (e.deltaMode === 2) deltaY *= window.innerHeight;
+    window.parent.postMessage({ type: "parentWheel", deltaY }, "*");
+  }, { passive: false });
 </script>
