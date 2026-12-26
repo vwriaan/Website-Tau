@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Riaan van Wyk | Software Engineer</title>
+
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="apple-touch-icon" href="./favicon.png" />
+
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Libre+Baskerville:ital,wght@0,400..700;1,400..700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="stylesss.css" />
+
+    <style>
+      @font-face {
+        font-family: "Segoe UI";
+        src: url("https://riaanvanwyk.onrender.com/SEGOEUI.ttf") format("truetype");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Segoe UI";
+        src: url("https://riaanvanwyk.onrender.com/Segoe%20UI%20Bold.ttf") format("truetype");
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Segoe UI";
+        src: url("https://riaanvanwyk.onrender.com/Segoe%20UI%20Italic.ttf") format("truetype");
+        font-weight: 400;
+        font-style: italic;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Segoe UI";
+        src: url("https://riaanvanwyk.onrender.com/Segoe%20UI%20Bold%20Italic.ttf") format("truetype");
+        font-weight: 700;
+        font-style: italic;
+        font-display: swap;
+      }
+
+      :root {
+        --bg-dark: rgb(36, 39, 40);
+        --accent: #33a6ff;
+        --accent-hover: #66bdff;
+      }
+
+      * {
+        box-sizing: border-box;
+        font-family: "Segoe UI", system-ui, sans-serif;
+        line-height: 1.3;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        min-height: 100%;
+        background: var(--bg-dark);
+        color: #fff;
+        overscroll-behavior: none;
+        overflow-x: clip;
+        overflow-y: auto;
+        scroll-behavior: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      html::-webkit-scrollbar,
+      body::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+      }
+
+      #Iframe {
+        display: block;
+        width: 100%;
+        min-height: 95vh;
+        border: 0;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      #Iframe:not([src]) {
+        display: none;
+      }
+
+      #msg {
+        padding: 2rem;
+        text-align: center;
+        color: #cbd5e1;
+      }
+
+      /* Preloader */
+      #preloader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: var(--bg-dark);
+        transition: opacity 0.4s ease, visibility 0.4s ease;
+      }
+
+      #preloader.is-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+      }
+
+      /* Custom Scrollbar (Desktop only) */
+      #custom-scroll-track {
+        position: fixed;
+        top: 4px;
+        bottom: 4px;
+        right: 4px;
+        width: 8px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 999px;
+        z-index: 2147483646;
+        transition: width 0.15s ease, background-color 0.15s ease;
+      }
+
+      #custom-scroll-track:hover,
+      #custom-scroll-track.dragging {
+        width: 12px;
+        background: rgba(255, 255, 255, 0.16);
+        cursor: pointer;
+      }
+
+      #custom-scroll-thumb {
+        position: absolute;
+        top: 0;
+        left: 2px;
+        right: 2px;
+        height: 50px;
+        background: var(--accent);
+        border-radius: 999px;
+        cursor: grab;
+        user-select: none;
+        transition: background-color 0.15s ease;
+      }
+
+      #custom-scroll-thumb:hover,
+      #custom-scroll-track.dragging #custom-scroll-thumb {
+        background: var(--accent-hover);
+      }
+
+      #custom-scroll-track.dragging #custom-scroll-thumb {
+        cursor: grabbing;
+      }
+
+      @media (max-width: 768px), (pointer: coarse) {
+        #custom-scroll-track {
+          display: none;
+        }
+      }
+
+      /* Lightbox */
+      #viewer-lightbox {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: none;
+        justify-content: center;
+        align-items: center;
+        padding: 24px;
+        background: rgba(36, 39, 40, 1);
+        cursor: zoom-out;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+
+      #viewer-lightbox.is-open {
+        display: flex;
+        opacity: 1;
+      }
+
+      #viewer-lightbox img {
+        max-width: 90vw;
+        max-height: 90vh;
+        border-radius: 8px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+        object-fit: contain;
+        transform: scale(0.96);
+        transition: transform 0.2s ease;
+      }
+
+      #viewer-lightbox.is-open img {
+        transform: scale(1);
+      }
+
+      #viewer-lightbox .lightbox-close {
+        position: fixed;
+        top: 20px;
+        right: 28px;
+        background: transparent;
+        border: none;
+        color: #fff;
+        font-size: 42px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 4px 10px;
+        transition: color 0.15s ease, transform 0.15s ease;
+      }
+
+      #viewer-lightbox .lightbox-close:hover {
+        color: #ff4d4d;
+        transform: scale(1.2);
+      }
+    </style>
+  </head>
+
+  <body>
+    <main id="top">
+      <div id="msg" hidden></div>
+      <section id="about">
+        <iframe id="Iframe" title="Embedded Content" scrolling="no"></iframe>
+      </section>
+      <section id="skills"></section>
+      <section id="portfolio"></section>
+      <section id="contact-section"></section>
+    </main>
+
+    <div id="preloader" aria-hidden="true"></div>
+
+    <!-- Custom Scrollbar -->
+    <div id="custom-scroll-track" aria-hidden="true">
+      <div id="custom-scroll-thumb"></div>
+    </div>
+
+    <!-- Lightbox -->
+    <div id="viewer-lightbox" role="dialog" aria-modal="true">
+      <button class="lightbox-close" type="button" aria-label="Close">&times;</button>
+      <img alt="Expanded preview" />
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      (() => {
+        if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+
+        const BASE_ORIGIN = "https://riaanvanwyk.vercel.app";
+        const isDesktop = !window.matchMedia("(pointer: coarse), (max-width: 768px)").matches;
+        const iframe = document.getElementById("Iframe");
+        const msg = document.getElementById("msg");
+        const preloader = document.getElementById("preloader");
+
+        // 1. Back-forward cache reload & preloader fade-out
+        window.addEventListener("pageshow", (e) => {
+          if (e.persisted) window.location.reload();
+        });
+
+        window.addEventListener("load", () => {
+          window.scrollTo(0, 0);
+          setTimeout(() => {
+            if (!preloader) return;
+            preloader.classList.add("is-hidden");
+            setTimeout(() => preloader.remove(), 450);
+          }, 100);
+        });
+
+        // 2. Load target URL into iframe
+        let raw = location.search.slice(1) + location.hash;
+        try {
+          raw = decodeURIComponent(raw);
+        } catch {}
+
+        if (!raw) {
+          msg.textContent = "Usage: p?GraviSim_Presentation.html";
+          msg.hidden = false;
+        } else if (/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(raw) && !/^https?:\/\//i.test(raw)) {
+          msg.textContent = "Invalid URL scheme.";
+          msg.hidden = false;
+        } else {
+          const targetUrl = /^https?:\/\//i.test(raw)
+            ? raw
+            : BASE_ORIGIN + (raw.startsWith("/") ? raw : "/" + raw);
+          iframe.src = targetUrl;
+        }
+
+        // 3. Lightbox
+        const lightbox = document.getElementById("viewer-lightbox");
+        const lightboxImg = lightbox.querySelector("img");
+        const closeBtn = lightbox.querySelector(".lightbox-close");
+
+        const closeLightbox = () => {
+          lightbox.classList.remove("is-open");
+          setTimeout(() => {
+            if (!lightbox.classList.contains("is-open")) lightboxImg.src = "";
+          }, 200);
+        };
+
+        closeBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          closeLightbox();
+        });
+        lightbox.addEventListener("click", closeLightbox);
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && lightbox.classList.contains("is-open")) closeLightbox();
+        });
+
+        // 4. Unified postMessage handler (iframe height + lightbox)
+        window.addEventListener("message", (e) => {
+          if (e.data?.type === "setIframeHeight" && typeof e.data.height === "number") {
+            iframe.style.height = `${Math.max(0, e.data.height)}px`;
+            syncThumb();
+          }
+          if (e.data?.type === "openLightbox" && typeof e.data.src === "string") {
+            lightboxImg.src = e.data.src;
+            lightbox.classList.add("is-open");
+          }
+        });
+
+        // 5. Single smooth-scroll & custom scrollbar controller (desktop only)
+        const track = document.getElementById("custom-scroll-track");
+        const thumb = document.getElementById("custom-scroll-thumb");
+        const THUMB_HEIGHT = 50;
+        const EASE = 0.14;
+
+        let targetY = window.scrollY;
+        let currentY = window.scrollY;
+        let rafId = null;
+
+        const getMaxScroll = () => {
+          const docHeight = document.documentElement.scrollHeight;
+          return Math.max(0, Math.ceil(docHeight - window.innerHeight));
+        };
+
+        const syncThumb = () => {
+          if (!isDesktop || !track || !thumb) return;
+          const maxScroll = getMaxScroll();
+          if (maxScroll <= 1) {
+            track.style.display = "none";
+            return;
+          }
+          track.style.display = "block";
+          const trackHeight = track.getBoundingClientRect().height;
+          const ratio = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+          thumb.style.transform = `translateY(${ratio * (trackHeight - THUMB_HEIGHT)}px)`;
+        };
+
+        if (isDesktop) {
+          const tick = () => {
+            const maxScroll = getMaxScroll();
+            targetY = Math.min(Math.max(targetY, 0), maxScroll);
+            const diff = targetY - currentY;
+
+            if (Math.abs(diff) < 0.5) {
+              currentY = targetY;
+              window.scrollTo(0, Math.round(currentY));
+              syncThumb();
+              rafId = null;
+              return;
+            }
+
+            currentY += diff * EASE;
+            window.scrollTo(0, Math.round(currentY));
+            syncThumb();
+            rafId = requestAnimationFrame(tick);
+          };
+
+          const onWheel = (e) => {
+            if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+            e.preventDefault();
+
+            let delta = e.deltaY;
+            if (e.deltaMode === 1) delta *= 32;
+            else if (e.deltaMode === 2) delta *= window.innerHeight;
+
+            const maxScroll = getMaxScroll();
+            if (!rafId) targetY = currentY = Math.min(Math.max(window.scrollY, 0), maxScroll);
+            targetY = Math.min(Math.max(targetY + delta, 0), maxScroll);
+
+            if (!rafId) rafId = requestAnimationFrame(tick);
+          };
+
+          window.addEventListener("wheel", onWheel, { passive: false });
+
+          // Forward wheel events from same-origin iframes
+          iframe.addEventListener("load", () => {
+            try {
+              const doc = iframe.contentDocument || iframe.contentWindow.document;
+              doc.documentElement.style.overflow = "hidden";
+              doc.body.style.overflow = "hidden";
+              iframe.contentWindow.addEventListener("wheel", onWheel, { passive: false });
+            } catch {
+              // Cross-origin iframe: leave pointer-events intact so links/buttons still work.
+            }
+            syncThumb();
+          });
+
+          // Scrollbar drag & track jump
+          let isDragging = false;
+          let startY = 0;
+          let startScrollY = 0;
+
+          thumb.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            isDragging = true;
+            startY = e.clientY;
+            startScrollY = window.scrollY;
+            track.classList.add("dragging");
+          });
+
+          window.addEventListener("mousemove", (e) => {
+            if (!isDragging) return;
+            const scrollable = track.getBoundingClientRect().height - THUMB_HEIGHT;
+            if (scrollable <= 0) return;
+            const maxScroll = getMaxScroll();
+            const next = Math.min(
+              Math.max(startScrollY + ((e.clientY - startY) / scrollable) * maxScroll, 0),
+              maxScroll
+            );
+            targetY = currentY = next;
+            window.scrollTo(0, Math.round(next));
+            syncThumb();
+          });
+
+          window.addEventListener("mouseup", () => {
+            if (!isDragging) return;
+            isDragging = false;
+            track.classList.remove("dragging");
+          });
+
+          track.addEventListener("mousedown", (e) => {
+            if (e.target === thumb) return;
+            const rect = track.getBoundingClientRect();
+            const ratio = Math.min(Math.max((e.clientY - rect.top) / rect.height, 0), 1);
+            targetY = ratio * getMaxScroll();
+            if (!rafId) {
+              currentY = window.scrollY;
+              rafId = requestAnimationFrame(tick);
+            }
+          });
+
+          window.addEventListener("scroll", syncThumb, { passive: true });
+          window.addEventListener("resize", syncThumb);
+          new ResizeObserver(syncThumb).observe(iframe);
+          syncThumb();
+        }
+
+        // 6. Optional section scroll helper & contact form handler
+        const scrollToSection = (id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const y = Math.max(0, el.offsetTop - 10);
+          window.scrollTo({ top: y, behavior: "smooth" });
+        };
+
+        window.portfolio = () => scrollToSection("portfolio");
+        window.skills = () => scrollToSection("skills");
+        window.about = () => scrollToSection("about");
+        window.contact = () => scrollToSection("contact-section");
+        window.contact2 = window.contact;
+
+        const contactForm = document.getElementById("contactForm");
+        if (contactForm) {
+          contactForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const name = encodeURIComponent(document.getElementById("userName")?.value || "");
+            const email = encodeURIComponent(document.getElementById("userEmail")?.value || "");
+            const message = encodeURIComponent(document.getElementById("userMessage")?.value || "");
+            window.location.href = `mailto:riaanvwyk@proton.me?subject=&body=Name:%20${name}%0D%0AEmail:%20${email}%0D%0AMessage:%20${message}`;
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
