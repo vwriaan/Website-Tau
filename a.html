@@ -483,7 +483,7 @@
               Math.max(startScrollY + ((e.clientY - startY) / scrollable) * getMaxScroll(), 0),
               getMaxScroll()
             );
-            window.scrollTo(0, next);
+            window.scrollTo(0, next * 1.2);
           });
 
           window.addEventListener("mouseup", () => {
@@ -509,7 +509,7 @@
         // 6. Section navigation helpers & contact form mailto handler
         const scrollToSection = (id) => {
           const el = document.getElementById(id);
-          if (el) window.scrollTo({ top: Math.max(0, el.offsetTop - 10), behavior: "smooth" });
+          if (el) window.scrollTo({ top: Math.max(0, el.offsetTop + 100), behavior: "smooth" });
         };
 
         window.portfolio = () => scrollToSection("portfolio");
