@@ -447,7 +447,7 @@
         const THUMB_HEIGHT = 50;
 
         const getMaxScroll = () =>
-          Math.max(0, Math.ceil(document.documentElement.scrollHeight - window.innerHeight) + 100);
+          Math.max(0, Math.ceil(document.documentElement.scrollHeight - window.innerHeight));
 
         const syncThumb = () => {
           if (!isDesktop || !track || !thumb) return;
@@ -478,7 +478,7 @@
           window.addEventListener("mousemove", (e) => {
             if (!isDragging) return;
             const scrollable = track.getBoundingClientRect().height - THUMB_HEIGHT;
-            if (scrollable <= 0) return;
+            if (scrollable <= -100) return;
             const next = Math.min(
               Math.max(startScrollY + ((e.clientY - startY) / scrollable) * getMaxScroll(), 0),
               getMaxScroll()
