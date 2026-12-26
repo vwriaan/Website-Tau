@@ -1043,25 +1043,16 @@ Date: 2026/07/13<br></i>
   document.head.appendChild(iframeOverride);
 
   // 4. Report exact bottom height (+190 offset) to the Viewer's #Iframe
-  const syncHeightWithViewer = () => {
-    const center = document.querySelector('center');
-    if (center) center.style.transform = 'none';
+ const syncHeightWithViewer = () => {
+  const items = [...document.querySelectorAll('.abcde img, .abcde span')].filter(
+    (el) => el.getBoundingClientRect().height > 0 && el.textContent.trim() !== '' || el.tagName === 'IMG'
+  );
+  const last = items[items.length - 1];
+  if (!last) return;
 
-    let bottom = 0;
-    document.querySelectorAll('.abcde img, .abcde span, .abcde i, .abcde button').forEach((el) => {
-      const r = el.getBoundingClientRect();
-      if (r.height > 0 && r.bottom > bottom) {
-        bottom = r.bottom + window.scrollY;
-      }
-    });
-
-    if (bottom > 0) {
-      window.parent.postMessage({
-        type: 'setIframeHeight',
-        height: Math.ceil(bottom) + 230
-      }, '*');
-    }
-  };
+  const bottom = Math.ceil(last.getBoundingClientRect().bottom + window.scrollY);
+  window.parent.postMessage({ type: 'setIframeHeight', height: bottom + 24 }, '*');
+};
 
   window.addEventListener('load', syncHeightWithViewer);
   window.addEventListener('resize', syncHeightWithViewer);
@@ -1135,25 +1126,16 @@ Date: 2026/07/13<br></i>
   document.head.appendChild(iframeOverride);
 
   // 2. Sync exact project bottom height with p.html
-  const syncHeightWithViewer = () => {
-    const center = document.querySelector('center');
-    if (center) center.style.transform = 'none';
+ const syncHeightWithViewer = () => {
+  const items = [...document.querySelectorAll('.abcde img, .abcde span')].filter(
+    (el) => el.getBoundingClientRect().height > 0 && el.textContent.trim() !== '' || el.tagName === 'IMG'
+  );
+  const last = items[items.length - 1];
+  if (!last) return;
 
-    let bottom = 0;
-    document.querySelectorAll('.abcde img, .abcde span, .abcde i, .abcde button').forEach((el) => {
-      const r = el.getBoundingClientRect();
-      if (r.height > 0 && r.bottom > bottom) {
-        bottom = r.bottom + window.scrollY;
-      }
-    });
-
-    if (bottom > 0) {
-      pWin.postMessage({
-        type: 'setIframeHeight',
-        height: Math.ceil(bottom) + 230
-      }, '*');
-    }
-  };
+  const bottom = Math.ceil(last.getBoundingClientRect().bottom + window.scrollY);
+  window.parent.postMessage({ type: 'setIframeHeight', height: bottom + 24 }, '*');
+};
 
   window.addEventListener('load', syncHeightWithViewer);
   window.addEventListener('resize', syncHeightWithViewer);
